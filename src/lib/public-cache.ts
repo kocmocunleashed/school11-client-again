@@ -1,12 +1,20 @@
-/** One invalidation tag for public data in pages and the refresh endpoint. */
-export const PUBLIC_CONTENT_CACHE_TAG = "school11-public-content-v1";
+import type { Resource } from "./admin-validation";
+
 export const PUBLIC_CONTENT_CACHE_SECONDS = 300;
 
-const publicResources = new Set([
-  "podcasts",
-  "news", "teachers", "years", "achievements", "sections", "courseItems", "settings", "hallOfFame", "events", "landingTimeline",
-]);
+// Joined child records must expire the same reads as their parent.
+const groups = {
+  news: "news", teachers: "teachers", settings: "settings", podcasts: "podcasts",
+  years: "achievements", achievements: "achievements", sections: "courses", courseItems: "courses",
+  hallOfFame: "hallOfFame", events: "events", landingTimeline: "landingTimeline",
+} as const satisfies Record<Exclude<Resource, "applications">, string>;
 
-export function isPublicContentResource(resource: string) {
-  return publicResources.has(resource);
+export type PublicResource = keyof typeof groups;
+
+export function isPublicContentResource(resource: string): resource is PublicResource {
+  return Object.hasOwn(groups, resource);
+}
+
+export function publicCacheTag(resource: PublicResource) {
+  return `school11-public:${groups[resource]}`;
 }

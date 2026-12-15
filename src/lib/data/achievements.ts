@@ -4,7 +4,7 @@ import { achievementsPublicSelect } from "./public-selects";
 
 export async function getAchievementYears(): Promise<AchievementYear[]> {
   try {
-    const supabase = createClient();
+    const supabase = createClient("achievements");
     const { data, error } = await supabase
       .from("achievement_years")
       .select(achievementsPublicSelect)

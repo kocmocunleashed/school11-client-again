@@ -4,7 +4,7 @@ import { coursesPublicSelect } from "./public-selects";
 
 export async function getCourseSections(): Promise<CourseSection[]> {
   try {
-    const supabase = createClient();
+    const supabase = createClient("sections");
     const { data, error } = await supabase
       .from("course_sections")
       .select(coursesPublicSelect)

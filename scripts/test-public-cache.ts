@@ -32,11 +32,15 @@ const publicTables = [
   "news", "teachers", "school_settings", "achievement_years", "course_sections", "hall_of_fame",
   "calendar_events", "landing_timeline_entries", "podcasts",
 ] as const;
-const readsPerLoad = publicTables.length;
-let publicReads = 0;
+const publicQueries: Array<{ table: string; params: URLSearchParams }> = [];
+const adminQueries: string[] = [];
+function readsSince(start: number) {
+  return publicQueries.slice(start).map(query => query.table).sort();
+}
 let failingTable = "";
 let hallMissing = false;
 let rejectWrites = false;
+let delaySettings: (() => Promise<void>) | undefined;
 const uploads: Array<{ path: string; cacheControl: string | null }> = [];
 const fixture = Bun.serve({ hostname: "127.0.0.1", port: 0, async fetch(request) {
   const url = new URL(request.url);
@@ -50,8 +54,9 @@ const fixture = Bun.serve({ hostname: "127.0.0.1", port: 0, async fetch(request)
   const rows = tables[table];
   if (!rows) return Response.json({ message: `Unknown test table ${table}` }, { status: 404 });
   const publicRequest = request.headers.get("apikey") === "test-public-key";
+  if (request.method === "GET" && !publicRequest) adminQueries.push(table);
   if (request.method === "GET" && publicRequest) {
-    publicReads++;
+    publicQueries.push({ table, params: url.searchParams });
     if (table === failingTable) return Response.json({ code: "XX000", message: "Simulated database outage" }, { status: 500 });
     if (table === "hall_of_fame" && hallMissing) return Response.json({ code: "PGRST205", message: "hall_of_fame missing" }, { status: 404 });
   }
@@ -59,6 +64,16 @@ const fixture = Bun.serve({ hostname: "127.0.0.1", port: 0, async fetch(request)
   let result: Row[];
   if (request.method === "GET") {
     result = rows.filter(matches).map(row => ({ ...row }));
+    if (publicRequest && table === "school_settings" && delaySettings) {
+      const delay = delaySettings;
+      delaySettings = undefined;
+      await delay();
+    }
+    if (table === "news" && publicRequest && !url.searchParams.get("select")?.includes("body_mn")) {
+      for (const row of result) {
+        for (const key of ["body_mn", "body_en", "title_en", "excerpt_en", "author_photo", "view_count"]) delete row[key];
+      }
+    }
     if (table === "achievement_years") result = result.map(row => ({ ...row, achievements: tables.achievements.filter(item => item.year_id === row.id && (!publicRequest || item.is_published !== false)) }));
     if (table === "course_sections") result = result.map(row => ({ ...row, items: tables.course_items.filter(item => item.section_id === row.id && (!publicRequest || item.is_active !== false)) }));
   } else {
@@ -127,12 +142,6 @@ try {
     await Bun.sleep(200);
   }
   assert.ok(ready, "Production server did not start; run bun run build first");
-  await snapshot();
-  assert.equal(publicReads, readsPerLoad);
-  for (let i = 0; i < 10; i++) await snapshot();
-  assert.equal(publicReads, readsPerLoad, "Repeated public refreshes should reuse the shared cache");
-  // Next may compile the loader separately for RSC and Route Handlers. Each
-  // bundle gets a stable entry; both must reuse it and share invalidation.
   const page = await request("/");
   assert.equal(page.status, 200);
   const home = await page.text();
@@ -144,12 +153,26 @@ try {
   assert.match(campus, /fetchpriority="high"/i);
   assert.doesNotMatch(campus, /loading="lazy"/);
   pass("the initial homepage HTML contains the current mark and a high-priority campus photo");
-  const warmedReads: number = publicReads;
-  assert.ok(warmedReads <= readsPerLoad * 2, "At most one load per compiled server bundle");
-  for (const path of ["/", "/about", "/news", "/courses", "/achievements", "/apply"]) {
+  assert.deepEqual(readsSince(0), ["landing_timeline_entries", "news", "podcasts", "school_settings"]);
+  const listing = publicQueries.find(query => query.table === "news")!.params;
+  assert.doesNotMatch(listing.get("select")!, /body_mn|body_en|\*/);
+  assert.equal(listing.get("is_published"), "eq.true");
+  pass("the homepage queries only its four collections and leaves article bodies in Supabase");
+
+  const pageReads = {
+    "/": [],
+    "/apply": [],
+    "/news": [],
+    "/about": ["achievement_years", "teachers"],
+    "/courses": ["calendar_events", "course_sections"],
+    "/achievements": ["hall_of_fame"],
+  };
+  for (const [path, expected] of Object.entries(pageReads)) {
+    const before = publicQueries.length;
     const response = await request(path);
     assert.equal(response.status, 200, path);
     const html = await response.text();
+    assert.deepEqual(readsSince(before), expected, path);
     assert.match(html, /school-anniversary-mark\.webp/, path);
     assert.doesNotMatch(html, /retired-logo\.png|Retired homepage slogan/, path);
     assert.doesNotMatch(html, /<main class="state-page" aria-busy="true"/, `${path} should open directly on the page content`);
@@ -173,8 +196,8 @@ try {
     }
   }
   pass("all public pages use the current school mark and ignore retired CMS branding");
-  assert.equal(publicReads, warmedReads, "All server-rendered pages should reuse cached public data");
-  pass(`10 API refreshes and all six SSR pages reuse cached data (${warmedReads} total database queries)`);
+  assert.deepEqual(readsSince(0), publicTables.toSorted());
+  const warmedReads = publicQueries.length;
 
   const pageScopes = ["home", "about", "news", "courses", "achievements", "apply"];
   for (const scope of pageScopes) {
@@ -192,22 +215,41 @@ try {
     }
   }
   assert.equal((await request("/api/site-data?page=admin")).status, 400);
-  assert.equal(publicReads, warmedReads, "Page-scoped refreshes must reuse existing public cache");
+  assert.equal(publicQueries.length, warmedReads, "Page-scoped refreshes must reuse existing public cache");
   pass("all six page-scoped payloads omit article bodies, preserve page identity and reuse cached data");
+
+  const legacy = await snapshot();
+  assert.ok(legacy.news.some((article: Row) => article.body_mn));
+  for (let i = 0; i < 10; i++) await snapshot();
+  assert.deepEqual(readsSince(warmedReads), ["news"]);
+  pass("the legacy full snapshot reuses eight shared queries and caches its full news query");
 
   const categoryId = randomUUID();
   const news = { title_mn: "Cache test story", category_id: categoryId, author_name: "Test editor", is_published: true, is_featured: true, body_mn: "Complete article body", published_at: new Date().toISOString(), tags: [] };
+  const beforePublish = publicQueries.length;
   const created = await save("news", news);
   let current = await snapshot();
   assert.ok(current.news.some((row: Row) => row.id === created.id && row.body_mn === news.body_mn));
+  assert.deepEqual(readsSince(beforePublish), ["news"]);
+  assert.ok((await (await request("/")).text()).includes(news.title_mn));
+  assert.deepEqual(readsSince(beforePublish), ["news", "news"]);
   const detailUrl = `/api/news/${created.id}`;
   const detail = await request(detailUrl);
   assert.equal(detail.status, 200);
   assert.match(detail.headers.get("cache-control") || "", /no-store/);
   assert.equal((await detail.json()).body_mn, news.body_mn);
+  const articleQuery = publicQueries.at(-1)!.params;
+  assert.equal(articleQuery.get("id"), `eq.${created.id}`);
+  assert.equal(articleQuery.get("limit"), "1");
+  assert.equal(articleQuery.get("is_published"), "eq.true");
+  assert.match(articleQuery.get("select")!, /body_mn/);
+  assert.equal((await request(detailUrl)).status, 200);
+  assert.equal((await request(`/api/news/${randomUUID()}`)).status, 404);
   for (const path of ["/", "/news", "/apply"]) {
     assert.ok(!(await (await request(path)).text()).includes(news.body_mn), `${path} SSR must omit article bodies`);
   }
+  assert.deepEqual(readsSince(beforePublish), ["news", "news", "news"]);
+  pass("opening a story queries one published row and repeated or unknown IDs use the warm cache");
   await save("news", { ...news, id: created.id, title_mn: "Edited title", body_mn: "Updated complete article body" });
   assert.equal((await (await request(detailUrl)).json()).body_mn, "Updated complete article body");
   assert.ok((await snapshot()).news.some((row: Row) => row.id === created.id && row.title_mn === "Edited title"));
@@ -224,39 +266,65 @@ try {
   pass("news bodies load on demand, update after edits, stay out of SSR, and disappear after unpublish/delete");
   pass("news create/edit/unpublish/republish/delete are visible on the very next public request");
 
-  const resources: Array<[string, Row]> = [
-    ["teachers", { name_mn: "Cache teacher", subject_mn: "Math", is_active: true }],
-    ["years", { year: 2026 }],
-    ["achievements", { year_id: randomUUID(), category_id: categoryId, title_mn: "Cache achievement", is_published: true }],
-    ["sections", { slug: "cache-section", title_mn: "Cache section", is_active: true }],
-    ["courseItems", { section_id: randomUUID(), title_mn: "Cache course", is_active: true }],
-    ["hallOfFame", { name: "Cache medalist", scope: "national", medals: [{ competition: "Math", medal: "Gold", year: "2026" }], is_published: true }],
-    ["events", { title_mn: "Cache event", event_type: "other", start_date: "2026-09-15", color: "#334455", is_all_day: true, is_public: true }],
-    ["landingTimeline", { year: 2026, highlight_mn: "Cache timeline", is_published: true }],
-    ["podcasts", { title_mn: "Cache podcast", channel_name: "School 11", youtube_url: "https://www.youtube.com/watch?v=abcdefghijk", is_published: true }],
-    ["settings", { ...tables.school_settings[0], school_name_mn: "Cache test school" }],
+  const resources: Array<[string, typeof publicTables[number], Row]> = [
+    ["teachers", "teachers", { name_mn: "Cache teacher", subject_mn: "Math", is_active: true }],
+    ["years", "achievement_years", { year: 2026 }],
+    ["achievements", "achievement_years", { year_id: randomUUID(), category_id: categoryId, title_mn: "Cache achievement", is_published: true }],
+    ["sections", "course_sections", { slug: "cache-section", title_mn: "Cache section", is_active: true }],
+    ["courseItems", "course_sections", { section_id: randomUUID(), title_mn: "Cache course", is_active: true }],
+    ["hallOfFame", "hall_of_fame", { name: "Cache medalist", scope: "national", medals: [{ competition: "Math", medal: "Gold", year: "2026" }], is_published: true }],
+    ["events", "calendar_events", { title_mn: "Cache event", event_type: "other", start_date: "2026-09-15", color: "#334455", is_all_day: true, is_public: true }],
+    ["landingTimeline", "landing_timeline_entries", { year: 2026, highlight_mn: "Cache timeline", is_published: true }],
+    ["podcasts", "podcasts", { title_mn: "Cache podcast", channel_name: "School 11", youtube_url: "https://www.youtube.com/watch?v=abcdefghijk", is_published: true }],
+    ["settings", "school_settings", { ...tables.school_settings[0], school_name_mn: "Cache test school" }],
   ];
-  for (const [resource, body] of resources) {
-    const before: number = publicReads;
+  for (const [resource, table, body] of resources) {
+    const before: number = publicQueries.length;
     const row = await save(resource, body);
     current = await snapshot();
-    assert.equal(publicReads, before + readsPerLoad, `${resource} save must expire public data`);
+    assert.deepEqual(readsSince(before), [table], `${resource} save must expire only ${table}`);
     if (resource === "settings") assert.equal(current.settings.school_name_mn, "Cache test school");
     else {
       assert.equal((await request(`/api/admin/delete/${resource}/${row.id}`, { method: "DELETE" })).status, 200);
       await snapshot();
-      assert.equal(publicReads, before + readsPerLoad * 2, `${resource} delete must expire public data`);
+      assert.deepEqual(readsSince(before), [table, table], `${resource} delete must expire only ${table}`);
     }
   }
-  pass("every public CMS resource invalidates on save/delete, including nested content and settings");
+  pass("every save and delete expires only the affected collection, including nested content and settings");
 
-  let readsBefore = publicReads;
+  await save("settings", { ...tables.school_settings[0], school_name_mn: "Updated school" });
+  const beforeBurst = publicQueries.length;
+  delaySettings = () => Bun.sleep(40);
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    const response = await request("/api/site-data?page=apply");
+    assert.equal((await response.json()).settings.school_name_mn, "Updated school");
+  }));
+  assert.deepEqual(readsSince(beforeBurst), ["school_settings"]);
+  pass("simultaneous admissions refreshes share one settings read after an edit");
+
+  // Hold a snapshot of the row taken before an editor saves a second change.
+  await save("settings", { ...tables.school_settings[0], school_name_mn: "Earlier name" });
+  const captured = Promise.withResolvers<void>();
+  const release = Promise.withResolvers<void>();
+  delaySettings = () => { captured.resolve(); return release.promise; };
+  const slow = request("/api/site-data?page=apply");
+  await Promise.race([captured.promise, slow.then(() => assert.fail("Expected a fresh settings query"))]);
+  try {
+    await save("settings", { ...tables.school_settings[0], school_name_mn: "Latest name" });
+  } finally {
+    release.resolve();
+  }
+  assert.equal((await (await slow).json()).settings.school_name_mn, "Latest name");
+  assert.equal((await snapshot()).settings.school_name_mn, "Latest name");
+  pass("a slow read cannot restore pre-edit settings to the cache on the same worker");
+
+  let readsBefore = publicQueries.length;
   const unauthorized = await fetch(`${origin}/api/admin/save/news`, { method: "POST", headers: { origin, "Content-Type": "application/json" }, body: JSON.stringify(news) });
   assert.equal(unauthorized.status, 401);
   rejectWrites = true;
   assert.equal((await request("/api/admin/save/news", { method: "POST", body: JSON.stringify(news) })).status, 400);
   rejectWrites = false;
-  await snapshot(); assert.equal(publicReads, readsBefore);
+  await snapshot(); assert.equal(publicQueries.length, readsBefore);
   const application = await save("applications", { code: "CACHE001", status: "pending", academic_year: "2026-2027", notes: "private-test-note", student_name: "private-test-name" });
   const lookup = () => request("/api/check-application", { method: "POST", body: JSON.stringify({ code: "CACHE001" }) });
   let result = await lookup(); assert.match(result.headers.get("cache-control") || "", /no-store/);
@@ -265,29 +333,69 @@ try {
   result = await lookup(); assert.equal((await result.json()).status, "accepted");
   const json = JSON.stringify(await snapshot());
   assert.ok(!json.includes("CACHE001") && !json.includes("private-test-note") && !json.includes("private-test-name"));
-  assert.equal(publicReads, readsBefore);
+  assert.equal(publicQueries.length, readsBefore);
   pass("private results stay fresh and excluded; failed/private writes do not expire public data");
 
-  // Clear the cache through a real authorized mutation, then simulate failure.
-  const expire = () => save("news", { ...news, is_published: false });
+  const adminSections: Array<[string, string[], string[]]> = [
+    ["dashboard", [], []],
+    ["news", ["news", "news_categories"], ["news", "categories"]],
+    ["teachers", ["teachers"], ["teachers"]],
+    ["calendar", ["calendar_events"], ["events"]],
+    ["landing-timeline", ["landing_timeline_entries"], ["landingTimeline", "landingTimelineReady"]],
+    ["podcasts", ["podcasts"], ["podcasts", "podcastsReady"]],
+    ["achievements", ["achievement_years", "achievement_categories", "achievements"], ["years", "achievementCategories", "achievements"]],
+    ["hall-of-fame", ["hall_of_fame"], ["hallOfFame"]],
+    ["courses", ["course_sections", "course_items"], ["sections", "courseItems"]],
+    ["applications", ["application_results"], ["applications"]],
+    ["settings", ["school_settings"], ["settings"]],
+  ];
+  const adminStart = adminQueries.length;
+  assert.equal((await fetch(`${origin}/api/admin/bootstrap?section=applications`)).status, 401);
+  assert.equal((await fetch(`${origin}/api/admin/bootstrap?section=dashboard`)).status, 401);
+  assert.equal((await request("/api/admin/bootstrap?section=__proto__")).status, 400);
+  assert.equal(adminQueries.length, adminStart);
+  for (const [section, expected, keys] of adminSections) {
+    const before = adminQueries.length;
+    const response = await request(`/api/admin/bootstrap?section=${section}`);
+    assert.equal(response.status, 200, section);
+    assert.match(response.headers.get("cache-control") || "", /no-store/);
+    const data = await response.json();
+    assert.deepEqual(adminQueries.slice(before).sort(), expected.toSorted(), section);
+    assert.deepEqual(Object.keys(data).sort(), keys.toSorted(), section);
+    assert.equal(JSON.stringify(data).includes("private-test-name"), section === "applications", section);
+  }
+  assert.equal(adminQueries.length, adminStart + 14);
+  const legacyAdmin = await (await request("/api/admin/bootstrap")).json();
+  assert.deepEqual(Object.keys(legacyAdmin).sort(), adminSections.flatMap(([, , fields]) => fields).sort());
+  assert.equal(adminQueries.length, adminStart + 28);
+  assert.equal(publicQueries.length, readsBefore);
+  pass("all 11 admin screens request only their own data, preserve authentication and support older clients");
+
+  // Expire each collection through an authenticated write to the fixture.
+  function expire(table: typeof publicTables[number]) {
+    if (table === "news") return save("news", { ...news, is_published: false });
+    const [resource, , body] = resources.find(([, name]) => name === table)!;
+    return save(resource, body);
+  }
   for (const table of publicTables) {
-    await expire(); failingTable = table;
+    await expire(table); failingTable = table;
     const failure = await request("/api/site-data");
     assert.equal(failure.status, 503, table);
     assert.match(failure.headers.get("cache-control") || "", /no-store/);
+    if (table !== "school_settings") assert.equal((await request("/api/site-data?page=apply")).status, 200);
     failingTable = "";
-    await snapshot(); readsBefore = publicReads; await snapshot(); assert.equal(publicReads, readsBefore);
+    await snapshot(); readsBefore = publicQueries.length; await snapshot(); assert.equal(publicQueries.length, readsBefore);
   }
-  pass(`failures in each of the ${readsPerLoad} queries return uncached 503 and recover immediately`);
+  pass("upstream failures return uncached 503, spare unrelated pages and recover immediately");
 
-  await expire(); hallMissing = true;
+  await expire("hall_of_fame"); hallMissing = true;
   assert.deepEqual((await snapshot()).hallOfFame, []);
-  readsBefore = publicReads; hallMissing = false;
+  readsBefore = publicQueries.length; hallMissing = false;
   assert.ok((await snapshot()).hallOfFame.length > 0);
-  assert.equal(publicReads, readsBefore + readsPerLoad);
+  assert.deepEqual(readsSince(readsBefore), ["hall_of_fame"]);
   pass("missing optional migration remains available without caching its empty fallback");
 
-  await expire(); tables.news = [];
+  await expire("news"); tables.news = [];
   assert.deepEqual((await snapshot()).news, []);
   pass("intentional empty collections stay empty");
 

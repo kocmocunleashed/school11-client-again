@@ -1,20 +1,24 @@
 import { afterAll, afterEach, describe, expect, spyOn, test } from "bun:test";
 import * as nextCache from "next/cache";
 import { refreshPublicContent } from "../src/lib/revalidate-public-content";
-import { PUBLIC_CONTENT_CACHE_SECONDS, PUBLIC_CONTENT_CACHE_TAG } from "../src/lib/public-cache";
+import { PUBLIC_CONTENT_CACHE_SECONDS, publicCacheTag } from "../src/lib/public-cache";
 
 const expire = spyOn(nextCache, "revalidateTag").mockImplementation(() => {});
 afterEach(() => expire.mockClear());
 afterAll(() => expire.mockRestore());
 
 describe("public cache invalidation", () => {
-  test("all public CMS resources immediately expire the shared data cache", () => {
-    for (const resource of ["news", "teachers", "years", "achievements", "sections", "courseItems", "settings", "hallOfFame", "events", "landingTimeline"]) {
+  test("each save expires only its own collection, including joined content", () => {
+    const resources = ["news", "teachers", "years", "achievements", "sections", "courseItems", "settings", "hallOfFame", "events", "landingTimeline", "podcasts"] as const;
+    for (const resource of resources) {
       const response = Response.json({ ok: true });
       expect(refreshPublicContent(response, resource)).toBe(response);
-      expect(expire).toHaveBeenLastCalledWith(PUBLIC_CONTENT_CACHE_TAG, { expire: 0 });
+      expect(expire).toHaveBeenLastCalledWith(publicCacheTag(resource), { expire: 0 });
     }
-    expect(expire).toHaveBeenCalledTimes(10);
+    expect(expire).toHaveBeenCalledTimes(resources.length);
+    expect(publicCacheTag("years")).toBe(publicCacheTag("achievements"));
+    expect(publicCacheTag("sections")).toBe(publicCacheTag("courseItems"));
+    expect(new Set(resources.map(publicCacheTag)).size).toBe(9);
     expect(PUBLIC_CONTENT_CACHE_SECONDS).toBe(300);
   });
   test("failed, unauthorized and private mutations never expire public content", () => {

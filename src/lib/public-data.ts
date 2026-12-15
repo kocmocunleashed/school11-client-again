@@ -5,18 +5,20 @@ import type { AchievementYear, CalendarEvent, CourseSection, HallRecord, Landing
 import { defaultSiteCopy } from "./site-copy";
 import { fallbackSettings } from "./content";
 
-export type PublicSiteData = {
+export type NewsListing = Omit<NewsArticle, "body_mn" | "body_en" | "title_en" | "excerpt_en" | "author_photo" | "view_count">;
+
+export type PublicSiteData<Story extends NewsListing = NewsArticle> = {
   podcasts?: Podcast[];
   landingTimeline?: LandingTimelineEntry[];
   events?: CalendarEvent[];
-  news: NewsArticle[]; teachers: Teacher[]; settings: SchoolSettings;
+  news: Story[]; teachers: Teacher[]; settings: SchoolSettings;
   achievements: AchievementYear[]; courses: CourseSection[]; hallOfFame: HallRecord[];
   preview: boolean;
 };
 function publicSettings(settings: SchoolSettings | null): SchoolSettings {
   return { ...fallbackSettings, ...settings, site_copy: { ...defaultSiteCopy, ...settings?.site_copy } };
 }
-export function publishableData(data: PublicSiteData): PublicSiteData {
+export function publishableData<Story extends NewsListing>(data: PublicSiteData<Story>): PublicSiteData<Story> {
   return { ...data, settings: publicSettings(data.settings),
     podcasts: (data.podcasts || []).filter(item => item.is_published === true && youtubeVideoUrl(item.youtube_url)).toSorted((a, b) => a.display_order - b.display_order || a.id.localeCompare(b.id)),
     landingTimeline: (data.landingTimeline || []).filter(item => item.is_published === true).toSorted((a, b) => a.year - b.year || a.display_order - b.display_order),

@@ -14,7 +14,7 @@ import { useRouter } from "next/navigation";
 import { defaultSiteCopy, siteCopyLabels, type SiteCopy } from "@/lib/site-copy";
 import type { HallRecord } from "@/types/database";
 import type { NewsCategory } from "@/types/database";
-import { adminApi as liveApi } from "@/lib/admin/api";
+import { AdminApiError, adminApi as liveApi } from "@/lib/admin/api";
 import { emptyAdminData, type AdminData, type AdminRequest } from "@/lib/admin/contracts";
 import type { MockAdminRequest } from "@/lib/admin/mock-database";
 import { parseCsv, toCsv } from "@/lib/admin/csv";
@@ -55,24 +55,17 @@ export function AdminApp({ page = "dashboard", mockRequest }: { page?: AdminPage
     setLoading(true);
     setLoadError("");
     try {
-      const session = await request<{ authenticated: boolean }>("/api/admin/me");
-      if (!session.authenticated) {
+      const section = await request<Partial<AdminData>>(`/api/admin/bootstrap?section=${page}`);
+      setData({ ...emptyAdminData, ...section });
+    } catch (error) {
+      if (error instanceof AdminApiError && error.status === 401) {
         router.replace("/admin/login");
         return;
       }
-    } catch {
-      router.replace("/admin/login");
-      return;
-    }
-
-    try {
-      setData(await request<AdminData>("/api/admin/bootstrap"));
-    } catch (error) {
       setLoadError(error instanceof Error ? error.message : "Мэдээлэл ачаалж чадсангүй.");
-    } finally {
-      setLoading(false);
     }
-  }, [request, router]);
+    setLoading(false);
+  }, [page, request, router]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => { void load(); });

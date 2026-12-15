@@ -3,8 +3,8 @@ import { noStoreJson } from "./http";
 export async function newsDetailHandler(id: string) {
   if (!id || id.length > 200) return noStoreJson({ error: "Мэдээ олдсонгүй." }, { status: 404 });
   try {
-    const { getSiteData } = await import("../site-data");
-    const article = (await getSiteData()).news.find(item => item.id === id && item.is_published);
+    const { getNewsArticle } = await import("../site-data");
+    const article = await getNewsArticle(id);
     if (!article) return noStoreJson({ error: "Мэдээ олдсонгүй." }, { status: 404 });
     return noStoreJson(article);
   } catch (error) {

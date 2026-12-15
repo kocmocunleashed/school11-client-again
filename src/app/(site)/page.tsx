@@ -5,17 +5,16 @@ import { AnniversaryMemories, AnniversaryPortraits } from "@/components/site/ann
 import { HomeContent } from "@/components/site/home-content";
 import { SitePage } from "@/components/site/site-page";
 
-import { getSiteData } from "@/lib/site-data";
+import { hasSupabasePublicEnv } from "@/lib/env";
 
-export default async function Page() {
-  const { preview } = await getSiteData();
+export default function Page() {
   return (
     <SitePage page="home">
       <HomeContent>
         <AnniversaryPortraits />
         <AnniversaryPlan />
         <AlumniReunion />
-        {preview && <AnniversaryMemories />}
+        {!hasSupabasePublicEnv() && <AnniversaryMemories />}
       </HomeContent>
     </SitePage>
   );

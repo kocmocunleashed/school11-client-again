@@ -1,4 +1,4 @@
-import type { PublicSiteData } from "./public-data";
+import type { NewsListing, PublicSiteData } from "./public-data";
 import type { SiteCopy } from "./site-copy";
 import type { HallRecord, NewsArticle } from "@/types/database";
 import { compareHallRecords } from "./hall-highlights";
@@ -20,12 +20,12 @@ function without<T extends object, K extends keyof T>(record: T, ...keys: K[]): 
   for (const key of keys) delete copy[key];
   return copy;
 }
-function newsSummary(article: NewsArticle) {
+function newsSummary(article: NewsListing & Partial<NewsArticle>) {
   return without(article, "body_mn", "body_en", "title_en", "excerpt_en", "author_photo", "is_published", "view_count");
 }
 
-/** Project the already-published, cached dataset without another database read. */
-export function publicPageData(data: PublicSiteData, page: PublicPage): PublicPageData {
+/** Also strip full article fields from local previews and legacy snapshots. */
+export function publicPageData(data: PublicSiteData<NewsListing>, page: PublicPage): PublicPageData {
   const settings = without(data.settings, "site_copy", "logo_url");
   const copyKeys: (keyof SiteCopy)[] = page === "home"
     ? ["intro_title", "intro_description", "join_title"]

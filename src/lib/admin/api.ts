@@ -1,3 +1,9 @@
+export class AdminApiError extends Error {
+  constructor(readonly status: number, message: string) {
+    super(message);
+  }
+}
+
 export async function adminApi(path: string, init?: RequestInit) {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 20_000);
@@ -11,7 +17,7 @@ export async function adminApi(path: string, init?: RequestInit) {
     });
     if (!res.ok) {
       const payload = await res.json().catch(() => ({}));
-      throw new Error(payload.error || `Request failed: ${res.status}`);
+      throw new AdminApiError(res.status, payload.error || `Request failed: ${res.status}`);
     }
     return res.json();
   } catch (error) {

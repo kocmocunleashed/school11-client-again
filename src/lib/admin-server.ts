@@ -1,3 +1,4 @@
+import type { AdminPage } from "@/components/admin/navigation";
 import { clearSharedRateLimit, consumeSharedRateLimit, getClientIp, loginRateLimit, makeRateLimitKey, type RateLimitBucket } from "./api-handlers/rate-limit";
 import { noStoreHeaders } from "./api-handlers/http";
 import { hallDataResult } from "./hall-data-result";
@@ -283,60 +284,73 @@ export async function adminMe(req: Request) {
   return json({ authenticated: await isAdminRequest(req) });
 }
 
-async function selectAll(table: string, order = "created_at") {
-  const adminClient = await getAdminClient();
-  let query = adminClient.from(table).select("*");
-  if (order) query = query.order(order, { ascending: table === "achievement_years" ? false : true });
-  const { data, error } = await query;
-  if (error) throw error;
-  return data || [];
-}
-
 export async function adminBootstrap(req: Request) {
   if (!(await isAdminRequest(req))) return unauthorized();
+  const section = new URL(req.url).searchParams.get("section");
+  if (section === "dashboard") return json({});
+
   const adminClient = await getAdminClient();
+  async function rows(table: string, order: string, ascending = true, columns = "*") {
+    const { data, error } = await adminClient.from(table).select(columns).order(order, { ascending });
+    if (error) throw error;
+    return data || [];
+  }
 
-  const [news, categories, teachers, years, achievementCategories, achievements, sections, courseItems, applications, settings, hallOfFame, events, landing, podcastRows] = await Promise.all([
-    adminClient.from("news").select("*, category:news_categories(*)").order("published_at", { ascending: false }),
-    selectAll("news_categories", "name_mn"),
-    adminClient.from("teachers").select("*").order("display_order", { ascending: true }),
-    adminClient.from("achievement_years").select("*").order("year", { ascending: false }),
-    selectAll("achievement_categories", "display_order"),
-    adminClient.from("achievements").select("*, category:achievement_categories(*)").order("display_order", { ascending: true }),
-    adminClient.from("course_sections").select("*").order("display_order", { ascending: true }),
-    adminClient.from("course_items").select("*").order("display_order", { ascending: true }),
-    adminClient.from("application_results").select("*").order("applied_at", { ascending: false }),
-    adminClient.from("school_settings").select("*").limit(1).single(),
-    adminClient.from("hall_of_fame").select("*").order("display_order", { ascending: true }),
-    selectAll("calendar_events", "start_date"),
-    adminClient.from("landing_timeline_entries").select("*").order("year", { ascending: true }),
-    adminClient.from("podcasts").select("*").order("display_order", { ascending: true }),
-  ]);
+  // Keep the queries lazy. Only the applications editor needs student records.
+  const loaders = {
+    news: async () => {
+      const [news, categories] = await Promise.all([
+        rows("news", "published_at", false, "*, category:news_categories(*)"),
+        rows("news_categories", "name_mn"),
+      ]);
+      return { news, categories };
+    },
+    teachers: async () => ({ teachers: await rows("teachers", "display_order") }),
+    calendar: async () => ({ events: await rows("calendar_events", "start_date") }),
+    "landing-timeline": async () => {
+      const result = await adminClient.from("landing_timeline_entries").select("*").order("year");
+      const { entries, ready } = landingTimelineResult(result);
+      return { landingTimeline: entries, landingTimelineReady: ready };
+    },
+    podcasts: async () => {
+      const result = await adminClient.from("podcasts").select("*").order("display_order");
+      const { entries, ready } = podcastResult(result);
+      return { podcasts: entries, podcastsReady: ready };
+    },
+    achievements: async () => {
+      const [years, achievementCategories, achievements] = await Promise.all([
+        rows("achievement_years", "year", false),
+        rows("achievement_categories", "display_order"),
+        rows("achievements", "display_order", true, "*, category:achievement_categories(*)"),
+      ]);
+      return { years, achievementCategories, achievements };
+    },
+    "hall-of-fame": async () => {
+      const result = await adminClient.from("hall_of_fame").select("*").order("display_order");
+      return { hallOfFame: hallDataResult(result) };
+    },
+    courses: async () => {
+      const [sections, courseItems] = await Promise.all([
+        rows("course_sections", "display_order"),
+        rows("course_items", "display_order"),
+      ]);
+      return { sections, courseItems };
+    },
+    applications: async () => ({ applications: await rows("application_results", "applied_at", false) }),
+    settings: async () => {
+      const { data, error } = await adminClient.from("school_settings").select("*").limit(1).single();
+      if (error) throw error;
+      return { settings: data };
+    },
+  } satisfies Record<Exclude<AdminPage, "dashboard">, () => Promise<object>>;
 
-  const hallRecords = hallDataResult(hallOfFame);
-  const landingTimeline = landingTimelineResult(landing);
-  const podcasts = podcastResult(podcastRows);
-  const errors = [news.error, teachers.error, years.error, achievements.error, sections.error, courseItems.error, applications.error, settings.error].filter(Boolean);
-  if (errors[0]) throw errors[0];
-
-  return json({
-    landingTimeline: landingTimeline.entries,
-    podcasts: podcasts.entries,
-    podcastsReady: podcasts.ready,
-    landingTimelineReady: landingTimeline.ready,
-    events,
-    news: news.data || [],
-    categories: categories || [],
-    teachers: teachers.data || [],
-    years: years.data || [],
-    achievementCategories: achievementCategories || [],
-    achievements: achievements.data || [],
-    sections: sections.data || [],
-    courseItems: courseItems.data || [],
-    applications: applications.data || [],
-    settings: settings.data || null,
-    hallOfFame: hallRecords,
-  });
+  if (section !== null) {
+    if (!Object.hasOwn(loaders, section)) return json({ error: "Unknown admin section" }, { status: 400 });
+    return json(await loaders[section as keyof typeof loaders]());
+  }
+  // Older clients request a complete snapshot without a section.
+  const sections = await Promise.all(Object.values(loaders).map(load => load()));
+  return json(Object.assign({}, ...sections));
 }
 
 export async function adminSave(req: Request, resource: string) {

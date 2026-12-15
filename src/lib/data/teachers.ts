@@ -4,7 +4,7 @@ import { teachersPublicSelect } from "./public-selects";
 
 export async function getAllTeachers(): Promise<Teacher[]> {
   try {
-    const supabase = createClient();
+    const supabase = createClient("teachers");
     const { data, error } = await supabase
       .from("teachers")
       .select(teachersPublicSelect)

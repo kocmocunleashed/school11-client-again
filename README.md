@@ -65,32 +65,47 @@ bun run build
 
 ## Public data caching and upload compression
 
-The live Next.js app caches its shared public dataset for five minutes using
-Next's Data Cache. Server-rendered pages and `/api/site-data` reuse cached public
-data under the same invalidation tag (Next may emit separate entries per bundle).
-The key includes the Supabase project URL, and only successful public reads enter
-the cache. Database errors keep the existing 503 behavior; a missing optional
-Hall of Fame migration still permits the other content to load without caching
-that partial result. Unconfigured browser-local demos bypass this cache.
+Each server-rendered page and its matching `/api/site-data?page=...` refresh
+request only the collections needed for that page. Next's Data Cache reuses each
+successful anonymous Supabase GET for five minutes across routes. The request
+URL includes the project, query columns, and filters. Overlapping requests on
+one server worker share an in-flight read until it settles.
 
-Successful public CMS saves, deletes and publish toggles expire the data tag with
-`revalidateTag(tag, { expire: 0 })`. The next public read fetches fresh data. Browser
-refreshes and admin APIs retain `no-store`, so there is no second CDN/browser JSON
-cache delaying edits. Each public page receives only its own content projection. Navigation brings a
-new server-rendered projection; window focus refreshes the same page with
-`/api/site-data?page=home|about|courses|achievements|news|apply`, with overlapping
-requests sharing one fetch. Live pages use their server-delivered content on
-mount instead of immediately downloading the dataset again. Preview pages load browser-local
-CMS support on demand and continue to reflect local edits. Application results, sessions, uploads and audit logs never enter the
-public cache. Changes made directly in Supabase are picked up by the five-minute
-background revalidation; prolonged upstream failures can retain the last successful
-cached value. A failed cache invalidation is logged without changing a successful
-database save into a reported failure.
+| Page | Collections read on a cold cache | Reads |
+| --- | --- | ---: |
+| Home | Settings, news summaries, timeline, podcasts | 4 |
+| About | Settings, teachers, achievement years | 3 |
+| Courses | Settings, course sections with items, events | 3 |
+| Achievements | Settings, years with achievements, Hall of Fame | 3 |
+| News | Settings, news summaries | 2 |
+| Admissions | Settings | 1 |
 
-The public queries select explicit fields, preserving complete article bodies,
-translations, bios, filters, nested courses/achievements and attribution. Admin
-queries keep their full records. If adding a new public collection field, include it in
-`src/lib/data/public-selects.ts` as well as the public type/UI.
+Visiting all six pages within one cache window uses nine distinct reads.
+Opening an article can add one read for its full text. The compatibility
+endpoint `/api/site-data` still returns the full public snapshot, including
+translations and complete articles. Ordinary page visits never request it.
+
+Successful CMS writes expire just the affected collection with
+`revalidateTag(tag, { expire: 0 })`. Child records expire their joined parent
+query. News changes expire the summaries, full list and article details
+together. Pending reads of that collection on the same worker are canceled and
+retried after an edit. Changes made directly in Supabase rely on five-minute
+background revalidation. If revalidation fails, the last successful value can
+remain available. Failed CMS invalidation is logged separately from the save.
+
+Browser JSON responses remain `no-store`. Navigation uses the server-rendered
+content and window focus refreshes the current page. If a required query fails
+on a cache miss, that API request returns 503. A missing optional table can
+temporarily produce an empty list without caching the fallback. Local previews
+bypass the shared cache. Private lookups, sessions, admin data, uploads and
+audit logs always stay outside it.
+
+The CMS uses `/api/admin/bootstrap?section=...` to validate the session and
+retrieve only the current editor's records in one request. The dashboard needs
+no database queries. Editors use one to three queries and reload only their
+own section after changes. The authenticated endpoint without a section remains
+available for older clients. Public query fields live in
+`src/lib/data/public-selects.ts` and the collection loaders in `src/lib/site-data.ts`.
 
 Uploads use the existing browser WebP encoder at 88% quality with high-quality
 resizing: portraits up to 800px, news/achievement images up to 1600px, and hero
@@ -112,7 +127,8 @@ or introduce a new upload transport.
 After building, run `bun run test:cache` for a production-server integration test
 against an ephemeral loopback Supabase fixture. It overrides database/auth settings,
 does not contact the real database, and checks cache reuse across SSR/API requests,
-all CMS invalidation paths, failure recovery, private results, and upload caching.
+concurrent reads, all CMS invalidation paths, section-specific admin loads,
+failure recovery, private results and upload caching.
 Use a normal deployment/preview to verify Vercel-specific cache behavior and the
 negotiated `Content-Encoding` header; local integration does not emulate Vercel's CDN.
 
@@ -141,7 +157,7 @@ Performance panels for actual transfer sizes and timings.
 
 ## Page payloads, article loading, and image delivery
 
-The server caches the complete published dataset. Each page receives the
+Each page receives the
 settings and collections it uses. Home gets up to three news summaries, the
 historical timeline and podcasts. About gets management and year summaries.
 Courses gets programs and calendar events. Achievements gets years and
@@ -152,8 +168,9 @@ response retains source attribution and translations for other consumers.
 The archive filters and sorts all news summaries, then shows batches of twelve.
 Loading the next batch moves keyboard focus to the first new article.
 Public article bodies load from `/api/news/[id]` when opening a news dialog.
-Responses use `no-store` and the same public cache invalidation tag. Unpublished
-or deleted articles return 404; backend failures return 503. Browser-local CMS
+The server checks the published index before fetching one article. Unknown IDs
+cannot create per-article database queries or cache entries. Unpublished and
+deleted articles return 404. Backend failures return 503. Browser-local CMS
 previews read their own stored articles and do not resurrect deleted seed records.
 Dialogs retain focus trapping, Escape handling, loading/error states and retry.
 

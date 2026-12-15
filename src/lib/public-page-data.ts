@@ -28,7 +28,7 @@ function newsSummary(article: NewsListing & Partial<NewsArticle>) {
 export function publicPageData(data: PublicSiteData<NewsListing>, page: PublicPage): PublicPageData {
   const settings = without(data.settings, "site_copy", "logo_url");
   const copyKeys: (keyof SiteCopy)[] = page === "home"
-    ? ["intro_title", "intro_description", "join_title"]
+    ? ["intro_title", "intro_description"]
     : page === "about"
       ? ["about_title", "about_description", "principal_name", "principal_message", "story_title", "story_description", "vision", "mission"]
       : [];

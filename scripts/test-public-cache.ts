@@ -21,12 +21,12 @@ const archiveStories = Array.from({ length: 24 }, (_, index) => ({
   published_at: new Date(Date.UTC(2020, 0, index + 1)).toISOString(), is_published: true, is_featured: false,
 }));
 tables.news.push(...archiveStories);
-// A migrated school may still have the former logo and slogan in settings.
+// Older settings can still contain retired homepage copy and a logo.
 Object.assign(tables.school_settings[0], {
   id: randomUUID(),
   logo_url: "https://school.example/retired-logo.png",
   application_guide_url: "https://school.example/admissions.pdf",
-  site_copy: { hero_line_1: "Retired homepage slogan" },
+  site_copy: { hero_line_1: "Retired homepage slogan", join_title: "Retired admissions banner" },
 });
 const publicTables = [
   "news", "teachers", "school_settings", "achievement_years", "course_sections", "hall_of_fame",
@@ -147,6 +147,9 @@ try {
   const home = await page.text();
   assert.match(home, /<h1[^>]*id="home-title"[^>]*>Нийслэлийн 11-р сургууль<\/h1>/);
   assert.doesNotMatch(home, /Жишээ эшлэлүүд/);
+  assert.ok(!/join-section|join-link|Retired admissions banner/.test(home), "The retired admissions section must stay off the homepage");
+  assert.match(home, /<header class="site-header">[\s\S]*?href="\/apply"/);
+  assert.match(home, /<footer [^>]*>[\s\S]*?href="\/apply"/);
   const hero = home.match(/<section[^>]*aria-labelledby="home-title"[\s\S]*?<\/section>/)?.[0] ?? "";
   assert.match(hero, /<img[^>]*school-anniversary-mark\.webp/);
   const campus = hero.match(/<img[^>]*school-bg\.jpg[^>]*>/)?.[0] ?? "";

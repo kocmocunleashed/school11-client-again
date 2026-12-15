@@ -8,7 +8,7 @@
   gap: clamp(28px, 6vw, 92px);
   align-items: center;
 }
-.school-introduction h2, .join-section h2 { white-space: pre-line; }
+.school-introduction h2 { white-space: pre-line; }
 .school-introduction > div:first-child p {
   margin-top: 20px;
   color: var(--slate);
@@ -29,24 +29,8 @@
 .school-numbers strong { font-size: clamp(2.5rem, 4.2vw, 4rem); line-height: 1; letter-spacing: -.04em; }
 .school-numbers span { font-size: .9375rem; line-height: 1.4; color: var(--slate); }
 .home-news { padding-bottom: var(--section-space); }
-.join-section { margin-block: var(--section-space); background: var(--gold); }
-.join-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: clamp(24px, 4vw, 56px);
-}
-.join-link h2 { font-size: clamp(2rem, 5vw, 4.5rem); line-height: 1.08; }
-.join-link > svg {
-  width: clamp(36px, 6vw, 80px);
-  height: auto;
-  color: var(--blue);
-  stroke-width: 1.5;
-}
 @media (prefers-reduced-motion: no-preference) {
-  .join-link > svg, .podcast-card { transition: transform 180ms ease-out; }
-  .join-link:hover > svg { transform: translate(4px, -4px); }
+  .podcast-card { transition: transform 180ms ease-out; }
   .podcast-card:hover { transform: translateY(-2px); }
 }
 @media (max-width: 740px) {

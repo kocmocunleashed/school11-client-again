@@ -3,7 +3,6 @@ import anniversaryFacts from "./data/anniversary-facts.json";
 export const defaultSiteCopy = {
   intro_title: "Зөвхөн хичээлээс\nилүү ихийг.",
   intro_description: anniversaryFacts.intro,
-  join_title: "Элсэлттэй танилцах",
   about_title: "Уламжлалд тулгуурласан шинэ үеийн сургууль",
   about_description: "1947 онд байгуулагдсан Нийслэлийн 11 дүгээр сургууль нь 6–12-р ангид ерөнхий боловсрол болон төрөлжсөн сургалт явуулдаг.",
   principal_name: "", principal_message: "",
@@ -13,9 +12,11 @@ export const defaultSiteCopy = {
   mission: "Мэдлэг, ёс зүй, хамтын ажиллагаатай ирээдүйн манлайлагчдыг бэлтгэнэ.",
 };
 export type SiteCopy = typeof defaultSiteCopy;
+// Keep previously saved text valid when an editor changes other settings.
+export const legacySiteCopyKeys = ["hero_line_1", "hero_line_2", "hero_line_3", "hero_description", "join_title"] as const;
 export const siteCopyLabels: Record<keyof SiteCopy, string> = {
   intro_title: "Сургуулийн танилцуулгын гарчиг", intro_description: "Сургуулийн танилцуулга",
-  join_title: "Элсэлт хэсгийн гарчиг", about_title: "Бидний тухай: гарчиг", about_description: "Бидний тухай: товч тайлбар",
+  about_title: "Бидний тухай: гарчиг", about_description: "Бидний тухай: товч тайлбар",
   principal_name: "Захирлын нэр", principal_message: "Захирлын үг",
   story_title: "Сургуулийн түүх: гарчиг", story_description: "Сургуулийн түүх: дэлгэрэнгүй", vision: "Алсын хараа", mission: "Эрхэм зорилго",
 };

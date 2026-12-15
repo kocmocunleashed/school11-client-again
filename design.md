@@ -38,7 +38,8 @@ from that artwork on navy. Podcast channels keep their own artwork.
 
 Use “Нийслэлийн 11-р сургууль” for the brand and the hero heading. Keep
 the hero free of slogans, duplicate numbers, and eyebrow labels. The CMS
-controls the campus photo, introduction, and admissions call to action.
+controls the campus photo and introduction. Keep admissions in the main menu
+and footer. The homepage ends without a separate admissions banner.
 Keep “Нүүр” as a text link in public menus. The header and footer logos link home.
 
 ## Palette

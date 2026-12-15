@@ -43,6 +43,5 @@ export function HomeContent({ children }: { children: ReactNode }) {
     <LandingTimeline />
     <Podcasts />
     {children}
-    <section className="join-section shell"><SiteLink className="join-link" href="/apply"><h2>{copy.join_title}</h2><ArrowUpRight aria-hidden="true" /></SiteLink></section>
   </main>;
 }

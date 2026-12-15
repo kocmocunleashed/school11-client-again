@@ -34,7 +34,7 @@ test("home sends only displayed news, history, podcasts and current copy", () =>
   const home = publicPageData({
     ...data,
     news: [...data.news, ...data.news],
-    settings: { ...data.settings, logo_url: "old.png", site_copy: { ...data.settings.site_copy, hero_line_1: "Legacy" } },
+    settings: { ...data.settings, logo_url: "old.png", site_copy: { ...data.settings.site_copy, hero_line_1: "Legacy", join_title: "Old banner" } },
   }, "home");
   expect(home.hallOfFame).toEqual([]);
   expect(home.courses).toEqual([]);
@@ -43,6 +43,7 @@ test("home sends only displayed news, history, podcasts and current copy", () =>
   expect(home.podcasts).toEqual(data.podcasts);
   expect(home.settings.site_copy?.intro_title).toBe(data.settings.site_copy?.intro_title);
   expect(home.settings.site_copy).not.toHaveProperty("hero_line_1");
+  expect(home.settings.site_copy).not.toHaveProperty("join_title");
   expect(home.settings).not.toHaveProperty("logo_url");
   expect(home.settings.site_copy).not.toHaveProperty("principal_message");
   expect(home.news.map(item => item.id)).toEqual(data.news.slice(0, 3).map(item => item.id));

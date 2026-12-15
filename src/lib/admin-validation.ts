@@ -1,4 +1,4 @@
-import { defaultSiteCopy } from "./site-copy";
+import { defaultSiteCopy, legacySiteCopyKeys } from "./site-copy";
 import { youtubeVideoUrl } from "./podcast-data";
 const applicationStatuses = ["accepted", "pending", "waitlisted", "rejected", "incomplete"] as const;
 
@@ -254,8 +254,7 @@ export function sanitizeAdminRecord(resource: Resource, payload: unknown) {
       if (!isObjectRecord(payload.site_copy)) throw new Error("site_copy must be an object");
       const copy: Record<string, string> = {};
       for (const [key, value] of Object.entries(payload.site_copy)) {
-        // Older CMS records can still contain the retired homepage slogan.
-        if (!Object.hasOwn(defaultSiteCopy, key) && !/^hero_(line_[123]|description)$/.test(key)) throw new Error(`Unknown site copy field: ${key}`);
+        if (!Object.hasOwn(defaultSiteCopy, key) && !legacySiteCopyKeys.some(field => field === key)) throw new Error(`Unknown site copy field: ${key}`);
         copy[key] = key === "principal_name" || key === "principal_message"
           ? optionalString(value, key, key === "principal_name" ? 160 : 3000) || ""
           : requiredString(value, key, key.startsWith("hero_line") ? 80 : 3000);

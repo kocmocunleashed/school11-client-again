@@ -1,4 +1,4 @@
-import type { SiteCopy } from "@/lib/site-copy";
+import type { legacySiteCopyKeys, SiteCopy } from "@/lib/site-copy";
 export interface Podcast {
   id: string;
   title_mn: string;
@@ -160,7 +160,7 @@ export interface ApplicationResult {
 }
 
 export interface SchoolSettings {
-  site_copy?: Partial<SiteCopy> & Partial<Record<"hero_line_1" | "hero_line_2" | "hero_line_3" | "hero_description", string>>;
+  site_copy?: Partial<SiteCopy> & Partial<Record<typeof legacySiteCopyKeys[number], string>>;
   logo_url?: string | null;
   id?: string;
   school_name_mn: string;

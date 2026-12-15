@@ -1,6 +1,6 @@
 import { gzipSync } from "node:zlib";
 
-// Compare two production builds using the assets linked in each route's HTML.
+// Compare production builds using the assets linked in HTML and response headers.
 // These are file sizes, not browser timings or a complete network waterfall.
 const origin = new URL(process.argv[2] || "http://localhost:3017");
 const measurements: Record<string, unknown> = {};
@@ -11,6 +11,10 @@ for (const route of ["/", "/about", "/achievements", "/courses", "/news", "/appl
   const assets = {
     js: [...html.matchAll(/<script[^>]+src="([^"?]+)[^"]*"/g)].map(match => match[1]),
     css: [...html.matchAll(/<link[^>]+href="([^"?]+\.css)[^"]*"/g)].map(match => match[1]),
+    fonts: [
+      ...html.matchAll(/<link[^>]+href="([^"?]+\.woff2)[^"]*"/g),
+      ...(response.headers.get("link") ?? "").matchAll(/<([^>?]+\.woff2)[^>]*>/g),
+    ].map(match => match[1]),
   };
   const sizes: Record<string, unknown> = {};
   for (const [kind, paths] of Object.entries(assets)) {
@@ -25,6 +29,10 @@ for (const route of ["/", "/about", "/achievements", "/courses", "/news", "/appl
       gzip: bodies.reduce((sum, body) => sum + gzipSync(body, { level: 9 }).length, 0),
     };
   }
-  measurements[route] = { ...sizes, html_bytes: Buffer.byteLength(html) };
+  measurements[route] = {
+    ...sizes,
+    html_bytes: Buffer.byteLength(html),
+    html_gzip_bytes: gzipSync(html, { level: 9 }).length,
+  };
 }
 console.log(JSON.stringify(measurements, null, 2));

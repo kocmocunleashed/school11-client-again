@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: publicImagePatterns(),
+    imageSizes: [32, 48, 64, 96, 128, 192, 256, 320, 384],
+    qualities: [60, 75],
   },
   async headers() {
     return [

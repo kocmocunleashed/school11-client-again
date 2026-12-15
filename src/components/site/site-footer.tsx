@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteLink } from "./site-link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import type { SchoolSettings } from "@/types/database";
 import styles from "./site-footer.module.css";
@@ -33,7 +33,7 @@ export function SiteFooter({ settings }: { settings: SchoolSettings }) {
           <nav className={styles.column} aria-label="Сайтын цэс">
             <h2>Сайтын цэс</h2>
             <div className={styles.links}>
-              {allLinks.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+              {allLinks.map(([href, label]) => <SiteLink key={href} href={href}>{label}</SiteLink>)}
             </div>
           </nav>
           <div className={styles.column} id="contact">

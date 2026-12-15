@@ -18,7 +18,15 @@
   outline-color: var(--masthead-gold);
   box-shadow: 0 0 0 3px var(--masthead-blue);
 }
-body:has(.public-site dialog[open]) { overflow: hidden; }
+html:has(.public-site dialog[open]) { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .public-site dialog[open] { transition: opacity 140ms ease-out, translate 160ms ease-out; }
+  .public-site dialog[open]::backdrop { transition: opacity 140ms ease-out; }
+  @starting-style {
+    .public-site dialog[open], .public-site dialog[open]::backdrop { opacity: 0; }
+    .public-site .news-dialog[open] { translate: 0 8px; }
+  }
+}
 .skip-link {
   @apply fixed left-4 z-[1000] -top-24 bg-school-ink text-white px-4 py-3;
 }
@@ -259,7 +267,8 @@ body:has(.public-site dialog[open]) { overflow: hidden; }
 .course-list ul { display: flex; flex-wrap: wrap; gap: 12px 28px; list-style: none; padding: 0; margin: 0; }
 .course-list li { display: flex; align-items: center; gap: 8px; color: var(--slate); }
 .course-list li svg { width: 18px; height: 18px; }
-.guide-card object { width: 100%; height: clamp(280px, 54vh, 580px); margin-block: 24px; border: 1px solid var(--line); }
+.guide-actions { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: 24px; }
+.guide-card object { width: 100%; height: clamp(280px, 54vh, 580px); margin-top: 24px; border: 1px solid var(--line); }
 @media (max-width: 1000px) {
   .value-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

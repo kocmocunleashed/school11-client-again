@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { SiteLink } from "@/components/site/site-link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AnniversaryMark, schoolBrandName } from "@/components/site/school-brand";
@@ -35,9 +35,9 @@ export default function AdminLoginPage() {
   return (
     <main className="admin-login flex min-h-svh items-center justify-center bg-school-soft p-5">
       <form className="login-card" onSubmit={submit}>
-        <Link href="/" className="login-home" aria-label={`${schoolBrandName} — Нүүр хуудас`}>
+        <SiteLink href="/" className="login-home" aria-label={`${schoolBrandName} — Нүүр хуудас`}>
           <AnniversaryMark eager />
-        </Link>
+        </SiteLink>
         <h1>Удирдлагын систем</h1>
         <label htmlFor="admin-password">Нууц үг</label>
         <input id="admin-password" type="password" name="password" autoComplete="current-password" required autoFocus />

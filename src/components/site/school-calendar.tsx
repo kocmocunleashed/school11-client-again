@@ -1,17 +1,19 @@
 "use client";
 import "@/styles/calendar.css";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Clock3, MapPin } from "lucide-react";
 import { dateKey, eventsOnDate, eventTypes, monthDays, schoolToday } from "@/lib/calendar";
 import { useSiteData } from "./site-data-provider";
 
 export function SchoolCalendar() {
-  const { events = [] } = useSiteData();
+  const { events } = useSiteData();
   const [today] = useState(schoolToday);
   const [selected, setSelected] = useState(today);
   const [year, month] = selected.split("-").map(Number);
-  const days = monthDays(year, month - 1).map(day => day ? { day, entries: eventsOnDate(events, day) } : null);
+  const days = useMemo(() => monthDays(year, month - 1).map(day =>
+    day ? { day, entries: eventsOnDate(events ?? [], day) } : null
+  ), [events, year, month]);
   const selectedEvents = days.find(date => date?.day === selected)?.entries || [];
   const hasEvents = days.some(date => date?.entries.length);
 

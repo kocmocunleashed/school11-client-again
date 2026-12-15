@@ -43,9 +43,12 @@
   height: auto;
   color: var(--blue);
   stroke-width: 1.5;
-  transition: transform .2s ease;
 }
-.join-link:hover > svg { transform: translate(4px, -4px); }
+@media (prefers-reduced-motion: no-preference) {
+  .join-link > svg, .podcast-card { transition: transform 180ms ease-out; }
+  .join-link:hover > svg { transform: translate(4px, -4px); }
+  .podcast-card:hover { transform: translateY(-2px); }
+}
 @media (max-width: 740px) {
   .school-introduction { grid-template-columns: 1fr; }
   .school-numbers { column-gap: 12px; }
@@ -55,8 +58,8 @@
 .podcasts-section { background: var(--blue-soft); padding: clamp(2.5rem, 5vw, 5rem) 0; color: var(--ink); }
 .podcast-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; padding: 0; margin: 0; list-style: none; }
 .podcast-grid > li { min-width: 0; }
-.podcast-card { display: block; height: 100%; padding: 8px; background: var(--paper); border-radius: 0; border: 1px solid var(--ink); box-shadow: var(--card-shadow); transition: transform .18s ease, box-shadow .18s ease; }
-.podcast-card:hover { transform: translateY(-2px); box-shadow: 4px 6px 0 var(--blue); }
+.podcast-card { display: block; height: 100%; padding: 8px; background: var(--paper); border-radius: 0; border: 1px solid var(--ink); box-shadow: var(--card-shadow); }
+.podcast-card:hover h3 { text-decoration: underline; }
 .podcast-card:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
 .podcast-thumbnail { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 0; background: var(--blue-soft); color: var(--blue); }
 .podcast-thumbnail img { object-fit: cover; }
@@ -69,6 +72,31 @@
 .podcast-external { color: var(--blue); margin-top: 2px; }
 @media (max-width: 1000px) { .podcast-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .podcast-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Skip the offscreen programme until it approaches the viewport.
+   Estimates exclude section padding. Browsers reuse the measured size after first paint. */
+.anniversary-plan, .alumni-reunion, .anniversary-memories {
+  content-visibility: auto;
+}
+.anniversary-plan { contain-intrinsic-block-size: auto 102rem; }
+.alumni-reunion { contain-intrinsic-block-size: auto 63rem; }
+.anniversary-memories { contain-intrinsic-block-size: auto 26rem; }
+@media (max-width: 959px) {
+  .alumni-reunion { contain-intrinsic-block-size: auto 96rem; }
+}
+@media (max-width: 767px) {
+  .anniversary-memories { contain-intrinsic-block-size: auto 45rem; }
+}
+@media (max-width: 540px) {
+  .anniversary-plan { contain-intrinsic-block-size: auto 123rem; }
+  .alumni-reunion { contain-intrinsic-block-size: auto 116rem; }
+  .anniversary-memories { contain-intrinsic-block-size: auto 51rem; }
+}
+@media (max-width: 355px) {
+  .anniversary-plan { contain-intrinsic-block-size: auto 134rem; }
+  .alumni-reunion { contain-intrinsic-block-size: auto 130rem; }
+  .anniversary-memories { contain-intrinsic-block-size: auto 56rem; }
+}
 
 /* Anniversary archive and programme */
 .anniversary-plan {
@@ -172,10 +200,12 @@
 }
 .anniversary-grid details[open] summary::after { transform: rotate(45deg); }
 .anniversary-grid summary span {
+  flex: none;
   padding: 4px 7px;
   background: var(--gold);
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .anniversary-grid details[open] summary, .anniversary-grid summary:hover { color: var(--blue-deep); }
 .anniversary-grid p { color: var(--slate); padding: 0 18px 18px 64px; }

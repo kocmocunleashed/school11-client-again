@@ -69,8 +69,9 @@ Use tokens rather than slightly different hand-picked versions of these colors.
 
 ## Typography and rhythm
 
-- PT Serif sets the homepage title. Roboto Condensed is the display, navigation, label, and action face.
-  Preserve the Cyrillic font loading in `src/app/layout.tsx`.
+- The local PT Serif subset, XI Title, contains only the school name and belongs
+  on the homepage heading. Use Roboto Condensed for headings, navigation, labels,
+  and actions elsewhere. Preserve Mongolian Cyrillic support in `src/app/fonts`.
 - Readable prose uses `--font-reading`, normally 16px with 1.65 line height.
   Supporting metadata is at least 14px. Dense calendar dates may be smaller.
 - The home hero remains the largest type. Inner-page titles scale from about
@@ -119,9 +120,13 @@ The 14-item mobile plan can use a compact ruled list instead of 14 tall cards.
 Keep controls at least 44px where practical; seven-column phone calendar dates
 use the available width and retain at least 44px height.
 
+Keep public content visible until the next page is ready. Use the shared
+`SiteLink` for slow-navigation feedback and reserve the full loading card for admin.
 Use a visible focus ring with light/dark separation. Maintain normal-text contrast
 of at least 4.5:1. Hover only changes interactive objects. Motion is short and subtle,
 with reduced-motion support. Keep native link/button/details semantics and labels.
+Only start automatic year changes on request. Preserve the full archive when
+rendering cards in batches, including keyboard access and search across all records.
 
 ## Agent completion gate
 
@@ -130,8 +135,9 @@ with reduced-motion support. Keep native link/button/details semantics and label
 3. Prefer token and component edits over another layer of global overrides.
 4. Inspect representative desktop/mobile renders, plus interactive changed states.
 5. Run relevant checks with Bun. Report observed issues and honest review scores.
-6. Keep design changes in a separate reversible commit. Baseline tag for this
-   refresh is `before-design-refresh`; revert the refresh commit to undo it.
+6. Keep design changes in a separate reversible commit. The baseline tag is
+   `before-design-refresh`. To restore that baseline, revert the performance
+   commit first, then the design refresh.
 
 Avoid corporate dashboard blandness, uniform card grids for every section,
 ornate cream/gold heritage styling, excessive pill shapes, blurred shadows,

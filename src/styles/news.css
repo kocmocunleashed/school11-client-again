@@ -16,6 +16,7 @@
   border: 1px solid var(--ink);
   box-shadow: var(--card-shadow);
 }
+.news-more { display: flex; margin: 32px auto 0; }
 .news-cover, .dialog-image { position: relative; overflow: hidden; }
 .news-cover { aspect-ratio: 5 / 3; }
 .news-cover img:not(.anniversary-mark), .dialog-image img:not(.anniversary-mark) { object-fit: cover; }

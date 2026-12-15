@@ -1,13 +1,16 @@
 import type { PublicSiteData } from "./public-data";
 import type { SiteCopy } from "./site-copy";
-import type { NewsArticle } from "@/types/database";
+import type { HallRecord, NewsArticle } from "@/types/database";
+import { compareHallRecords } from "./hall-highlights";
 
 export const publicPages = ["home", "about", "courses", "achievements", "news", "apply"] as const;
 export type PublicPage = typeof publicPages[number];
-export type NewsSummary = Omit<NewsArticle, "body_mn" | "body_en">;
-export type PublicPageData = Omit<PublicSiteData, "news"> & {
+export type NewsSummary = ReturnType<typeof newsSummary>;
+export type HallProfile = Pick<HallRecord, "id" | "name" | "scope" | "photo" | "medals">;
+export type PublicPageData = Omit<PublicSiteData, "news" | "hallOfFame"> & {
   page: PublicPage;
   news: NewsSummary[];
+  hallOfFame: HallProfile[];
 };
 export function isPublicPage(value: string): value is PublicPage {
   return (publicPages as readonly string[]).includes(value);
@@ -17,8 +20,8 @@ function without<T extends object, K extends keyof T>(record: T, ...keys: K[]): 
   for (const key of keys) delete copy[key];
   return copy;
 }
-function newsSummary(article: NewsArticle): NewsSummary {
-  return without(article, "body_mn", "body_en");
+function newsSummary(article: NewsArticle) {
+  return without(article, "body_mn", "body_en", "title_en", "excerpt_en", "author_photo", "is_published", "view_count");
 }
 
 /** Project the already-published, cached dataset without another database read. */
@@ -54,7 +57,9 @@ export function publicPageData(data: PublicSiteData, page: PublicPage): PublicPa
       break;
     case "achievements":
       projected.achievements = data.achievements;
-      projected.hallOfFame = data.hallOfFame;
+      // Preserve CMS ordering before omitting publishing and source metadata.
+      projected.hallOfFame = data.hallOfFame.toSorted(compareHallRecords)
+        .map(({ id, name, scope, photo, medals }) => ({ id, name, scope, photo, medals }));
       break;
     case "news":
       projected.news = data.news.map(newsSummary);

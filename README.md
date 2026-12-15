@@ -24,6 +24,14 @@ Tailwind CSS v4 runs through `@tailwindcss/postcss`. The root stylesheet loads t
 - The public layout loads `src/styles/public.css`. Home, news, achievements, calendar, staff profiles and timeline load their own styles. The admin layout loads `src/styles/admin.css`.
 - `src/components/site/school-brand.tsx` supplies the short school name and the current 1947–2027 mark. Keep the browser and Apple icons in sync with `public/school-anniversary-mark.webp`.
 
+The site serves local WOFF2 subsets from `src/app/fonts`, alongside the SIL Open
+Font Licenses. `school-ui.woff2` comes from [Roboto Condensed](https://github.com/google/fonts/tree/main/ofl/robotocondensed)
+and covers Mongolian Cyrillic, basic Latin and common punctuation at weights
+400–900. Only the homepage uses `school-title.woff2`, a renamed subset of
+[PT Serif Bold](https://github.com/google/fonts/tree/main/ofl/ptserif) called
+XI Title. It contains the letters in `schoolBrandName`. Regenerate that subset
+if the school name changes. Neither font requires a network fetch at build time.
+
 Use literal Tailwind class names so source detection can find them. For conditional styling, select complete class strings instead of constructing utility names dynamically.
 
 ## Scope
@@ -31,7 +39,9 @@ Use literal Tailwind class names so source detection can find them. For conditio
 - Original responsive Mongolian homepage, school information, academic catalog, achievement timeline, news index and reader, admissions interface, navigation and footer.
 - School yearbook styling pairs Roboto Condensed with a PT Serif homepage heading, a navy campus photograph, sunflower yellow, cobalt and pink paper accents.
 - Existing Supabase adapters, API routes, PDF guide, admin screens, and local admin demo retained. No environment secrets copied from the source.
-- Mobile menu traps keyboard focus, closes with Escape, and restores focus. News dialogs have equivalent keyboard behavior. Achievement years support arrow keys, Home and End.
+- The mobile menu and article reader use a native dialog with keyboard focus restoration, Escape and backdrop dismissal. Achievement years start with the most recent year and support arrow keys, Home and End. Playback starts on request.
+- Public links keep the current page visible during navigation. A thin indicator appears after 150 ms on slow requests. Only the admin section uses a full-page loading screen.
+- Admissions offers a direct download and only loads the PDF viewer when a visitor opens the preview. Web Analytics loads on Vercel deployments.
 
 ## Content and inspiration
 
@@ -112,20 +122,22 @@ Published records from the `hall_of_fame` CMS table appear at `/achievements#hal
 
 `src/lib/data/hall-of-fame.json` is the original attributed seed snapshot retrieved on 2026-09-05 from the public school Hall of Fame's `ouom.json` and `uom.json` at https://www.famhall.school11.edu.mn/. Its medal records currently extend through 2024. Names and medal facts come from that source, not sample generation. Portrait URLs follow the source site's rendered paths; failed images become initials. Years omitted by the source are explicitly labeled as unspecified. No live data synchronization is implied.
 
-The original React implementation provides horizontal touch/trackpad and keyboard scrolling, previous/next controls, and automatic scrolling while visible. Hovering or focusing pauses motion; manual navigation pauses autoplay. A pause/resume control is available, and reduced-motion preference disables autoplay. Autoplay stops at the end rather than duplicating accessible content. Additional medals expand on demand.
+Search and scope filters cover every published record. The server renders the
+first five cards. As the visitor approaches the end of the row, the browser adds
+another five. A “Цааш үзэх” button also allows manual loading. The row supports
+touch, trackpad, arrow keys and previous/next buttons. Additional medals expand
+on demand.
 
 ## Cleanup and performance report
 
-[Open the standalone HTML report](./PERFORMANCE_REPORT.html) for the implemented
-cleanup, before-and-after asset sizes, live-site observations, validation, and
-remaining performance opportunities. The report uses embedded styles and works
-without an internet connection. Measurements come from local production builds;
-production deployment has not been verified by this report.
+[The October 2026 report](./PERFORMANCE_REPORT.html) records an earlier review.
+Its asset sizes and live-site observations predate the branding and rendering changes.
 
 After a production build, start the app on port 3017 and run
 `bun scripts/measure-route-assets.ts http://localhost:3017` in a second terminal
-to measure each route's initially linked JavaScript and CSS. The script reports
-raw sizes and gzip estimates; it does not measure browser load times.
+to measure each route's HTML, initially linked JavaScript, CSS and preloaded fonts.
+The script reports raw sizes and gzip estimates. Use the browser's Network and
+Performance panels for actual transfer sizes and timings.
 
 ## Page payloads, article loading, and image delivery
 
@@ -133,9 +145,12 @@ The server caches the complete published dataset. Each page receives the
 settings and collections it uses. Home gets up to three news summaries, the
 historical timeline and podcasts. About gets management and year summaries.
 Courses gets programs and calendar events. Achievements gets years and
-medalists. News gets article summaries. Admissions uses only settings.
-The legacy `/api/site-data` response remains available for compatibility.
+medalist profiles sorted by editorial order and medal year. News gets article
+summaries. Admissions uses only settings. The complete `/api/site-data`
+response retains source attribution and translations for other consumers.
 
+The archive filters and sorts all news summaries, then shows batches of twelve.
+Loading the next batch moves keyboard focus to the first new article.
 Public article bodies load from `/api/news/[id]` when opening a news dialog.
 Responses use `no-store` and the same public cache invalidation tag. Unpublished
 or deleted articles return 404; backend failures return 503. Browser-local CMS
@@ -145,10 +160,10 @@ Dialogs retain focus trapping, Escape handling, loading/error states and retry.
 Next's image optimizer now resizes images from public storage under the configured
 Supabase URL, YouTube `/vi/` thumbnails, and the school's Hall of Fame `/image/`
 archive. Unknown CMS origins, data/blob previews, and GIF/SVG files stay direct.
-The remote allowlist in `next.config.ts` matches the browser policy. Fixed-width
-Hall of Fame portraits use Next-generated 2x sources without repeating a long
-srcset in each of the 172 archive records. Other approved images keep responsive
-srcsets. Image failures retain the existing portrait/podcast fallbacks.
+The remote allowlist in `next.config.ts` matches the browser policy. The campus
+photo is visible in the initial HTML with high fetch priority. The browser selects
+an appropriate resolution for the school mark and each portrait. Portraits load
+at low priority and use initials if a request fails.
 
 Hall of Fame scrolling schedules no animation frames while off-screen, the tab
 is hidden, or hover/focus pauses it. Returning to visibility resets the elapsed

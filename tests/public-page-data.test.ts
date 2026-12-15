@@ -24,6 +24,8 @@ test("news summaries preserve filters and attribution but never serialize articl
   for (const item of news.news) {
     expect(item).not.toHaveProperty("body_mn");
     expect(item).not.toHaveProperty("body_en");
+    expect(item).not.toHaveProperty("author_photo");
+    expect(item).not.toHaveProperty("view_count");
   }
   expect(data.news[0]).toHaveProperty("body_mn");
 });
@@ -57,8 +59,23 @@ test("route projections retain the collections their interfaces use", () => {
   expect(courses.events).toEqual(data.events);
   const achievements = publicPageData(data, "achievements");
   expect(achievements.achievements).toEqual(data.achievements);
-  expect(achievements.hallOfFame).toEqual(data.hallOfFame);
+  expect(achievements.hallOfFame).toEqual(data.hallOfFame.map(({ id, name, scope, photo, medals }) =>
+    ({ id, name, scope, photo, medals })));
   expect(achievements.news).toEqual([]);
+});
+
+test("the archive applies editorial order and medal-year tie breaks before trimming each profile", () => {
+  const records = [2010, 2009, 2026].map((year, index) => ({
+    ...data.hallOfFame[index]!,
+    display_order: index === 1 ? 0 : 1,
+    medals: [{ year: String(year), competition: "IMO", medal: "Алт" }],
+  }));
+  const archive = publicPageData({ ...data, hallOfFame: records }, "achievements").hallOfFame;
+  expect(archive.map(item => item.medals[0]!.year)).toEqual(["2009", "2026", "2010"]);
+  expect(archive[0]).not.toHaveProperty("source_url");
+  expect(archive[0]).not.toHaveProperty("is_published");
+  expect(records[0]!.medals[0]!.year).toBe("2010");
+  expect(records[0]).toHaveProperty("source_url");
 });
 
 test("only supported public pages are accepted and projections never leak applications", () => {

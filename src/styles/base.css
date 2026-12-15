@@ -34,8 +34,8 @@
 * {
   box-sizing: border-box;
 }
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 body {
   @apply [background:var(--paper)] text-school-ink;
@@ -77,6 +77,31 @@ svg {
   box-shadow: 0 0 0 3px var(--paper);
 }
 
+/* A fast navigation finishes before the indicator becomes visible. */
+.navigation-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  pointer-events: none;
+  height: 4px;
+  background: var(--masthead-gold);
+  box-shadow: 0 1px var(--masthead-blue);
+  overflow: hidden;
+  animation: show-progress 0s 150ms backwards;
+}
+@keyframes show-progress { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .navigation-progress::after {
+    content: "";
+    display: block;
+    width: 25%;
+    height: 100%;
+    background: var(--blue);
+    animation: progress-sweep 1.25s ease-in-out infinite alternate;
+  }
+  @keyframes progress-sweep { to { transform: translateX(300%); } }
+}
+
 .anniversary-mark {
   width: var(--mark-width);
   height: auto;
@@ -101,14 +126,6 @@ svg {
 @media (max-width: 700px) {
   :root { --mark-width: 92px; --shell: calc(100% - 36px); }
   .site-brand { font-size: 1.0625rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: .01ms !important;
-  }
 }
 .state-page {
   display: grid;

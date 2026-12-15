@@ -3,17 +3,26 @@ import "@/styles/landing-timeline.css";
 
 import Image from "next/image";
 import { unoptimizedPublicImage } from "@/lib/image-policy";
-import Link from "next/link";
+import { SiteLink } from "./site-link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { prefersReducedMotion } from "./use-reduced-motion";
 import { useSiteData } from "./site-data-provider";
 
 const colors = ["var(--gold)", "var(--pink)", "var(--blue-soft)"];
 
+function centerSelectedYear(viewport: HTMLDivElement, animate: boolean) {
+  const tab = viewport.querySelector<HTMLElement>('[aria-selected="true"]');
+  if (!tab) return;
+  viewport.scrollTo({
+    left: tab.offsetLeft - (viewport.clientWidth - tab.offsetWidth) / 2,
+    behavior: animate && !prefersReducedMotion() ? "smooth" : "instant",
+  });
+}
+
 /** Homepage-only presentation; the detailed achievements browser is independent. */
 export function LandingTimeline() {
-  const { landingTimeline } = useSiteData();
-  const records = useMemo(() => [...(landingTimeline || [])].sort((a, b) => a.year - b.year || a.display_order - b.display_order), [landingTimeline]);
+  const { landingTimeline: records = [] } = useSiteData();
   const periods = useMemo(() => Array.from(new Set(records.map(record => Math.floor(record.year / 10) * 10))), [records]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [animate, setAnimate] = useState(false);
@@ -27,19 +36,18 @@ export function LandingTimeline() {
   const panelId = `${id}-panel`;
 
   useEffect(() => {
+    if (rail.current) centerSelectedYear(rail.current, animate);
+  }, [active?.id, animate]);
+
+  // Re-observing on every selection would immediately cancel the smooth scroll.
+  const hasRecords = records.length > 0;
+  useEffect(() => {
     const viewport = rail.current;
     if (!viewport) return;
-    const center = (smooth: boolean) => {
-      const node = viewport.querySelector<HTMLElement>('[aria-selected="true"]');
-      if (!node) return;
-      const offset = node.getBoundingClientRect().left - viewport.getBoundingClientRect().left;
-      viewport.scrollTo({ left: viewport.scrollLeft + offset - viewport.clientWidth / 2 + node.clientWidth / 2, behavior: smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant" });
-    };
-    center(animate);
-    const observer = new ResizeObserver(() => center(false));
+    const observer = new ResizeObserver(() => centerSelectedYear(viewport, false));
     observer.observe(viewport);
     return () => observer.disconnect();
-  }, [active?.id, animate]);
+  }, [hasRecords]);
 
   const select = (index: number, withMotion = true) => {
     if (index < 0 || index >= records.length || index === activeIndex) return;
@@ -57,7 +65,7 @@ export function LandingTimeline() {
   const accent = colors[periodIndex % colors.length];
   return <section className="landing-timeline" id="school-history" aria-labelledby={`${id}-heading`} style={{ "--timeline-accent": accent } as CSSProperties}>
     <div className="shell">
-      <header className="landing-timeline-heading"><div><h2 id={`${id}-heading`}>Сургуулийн түүх</h2></div><Link href="/achievements" className="text-action">Бүх амжилт <ArrowUpRight /></Link></header>
+      <header className="landing-timeline-heading"><div><h2 id={`${id}-heading`}>Сургуулийн түүх</h2></div><SiteLink href="/achievements" className="text-action">Бүх амжилт <ArrowUpRight /></SiteLink></header>
       <div className="landing-timeline-periods" aria-label="Түүхийн үе сонгох">
         <button className="landing-timeline-arrow" type="button" aria-label="Өмнөх үе" disabled={periodIndex <= 0} onClick={() => selectPeriod(periodIndex - 1)}><ArrowLeft size={22} /></button>
         <div className="landing-timeline-period-label"><strong aria-live="polite">{activePeriod}<i>—</i>{activePeriod + 9}</strong><span>{String(periodIndex + 1).padStart(2, "0")} / {String(periods.length).padStart(2, "0")}</span></div>

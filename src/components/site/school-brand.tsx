@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { SiteLink } from "./site-link";
 
 export const schoolBrandName = "Нийслэлийн 11-р сургууль";
 
@@ -19,9 +19,9 @@ export function AnniversaryMark({ alt = "", eager = false, large = false }: { al
 
 export function SchoolBrand({ eager = false, onClick }: { eager?: boolean; onClick?: () => void }) {
   return (
-    <Link className="site-brand" href="/" onClick={onClick} aria-label={`${schoolBrandName} — Нүүр хуудас`}>
+    <SiteLink className="site-brand" href="/" onClick={onClick} aria-label={`${schoolBrandName} — Нүүр хуудас`}>
       <AnniversaryMark eager={eager} />
       <strong>{schoolBrandName}</strong>
-    </Link>
+    </SiteLink>
   );
 }

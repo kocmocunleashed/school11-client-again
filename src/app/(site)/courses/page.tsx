@@ -6,5 +6,12 @@ import { PageIntro } from "@/components/site/page-intro";
 export const metadata: Metadata = { title: "Сургалт", description: "Нийслэлийн 11-р сургуулийн гүнзгийрүүлсэн сургалт, олимпиад, клуб, дугуйлан." };
 
 export default async function CoursesPage() {
-  return <SitePage page="courses"><main id="main-content" className="inner-page shell"><PageIntro title="Сургалтын хөтөлбөр" description="Гүнзгийрүүлсэн хичээл, лаборатори, олимпиад, сонирхлын клубүүд нэг сургалтын системд ажиллана." /><CourseCatalog /></main></SitePage>;
+  return (
+    <SitePage page="courses">
+      <main id="main-content" className="inner-page shell">
+        <PageIntro title="Сургалтын хөтөлбөр" />
+        <CourseCatalog />
+      </main>
+    </SitePage>
+  );
 }

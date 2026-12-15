@@ -16,10 +16,16 @@ const tables: Record<string, Row[]> = {
   podcasts: seed.podcasts as unknown as Row[],
   application_results: [], rate_limits: [], admin_audit_logs: [],
 };
+const archiveStories = Array.from({ length: 24 }, (_, index) => ({
+  ...seed.news[0], id: randomUUID(), title_mn: `Earlier story ${index}`,
+  published_at: new Date(Date.UTC(2020, 0, index + 1)).toISOString(), is_published: true, is_featured: false,
+}));
+tables.news.push(...archiveStories);
 // A migrated school may still have the former logo and slogan in settings.
 Object.assign(tables.school_settings[0], {
   id: randomUUID(),
   logo_url: "https://school.example/retired-logo.png",
+  application_guide_url: "https://school.example/admissions.pdf",
   site_copy: { hero_line_1: "Retired homepage slogan" },
 });
 const publicTables = [
@@ -132,6 +138,12 @@ try {
   const home = await page.text();
   assert.match(home, /<h1[^>]*id="home-title"[^>]*>Нийслэлийн 11-р сургууль<\/h1>/);
   assert.doesNotMatch(home, /Жишээ эшлэлүүд/);
+  const hero = home.match(/<section[^>]*aria-labelledby="home-title"[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(hero, /<img[^>]*school-anniversary-mark\.webp/);
+  const campus = hero.match(/<img[^>]*school-bg\.jpg[^>]*>/)?.[0] ?? "";
+  assert.match(campus, /fetchpriority="high"/i);
+  assert.doesNotMatch(campus, /loading="lazy"/);
+  pass("the initial homepage HTML contains the current mark and a high-priority campus photo");
   const warmedReads: number = publicReads;
   assert.ok(warmedReads <= readsPerLoad * 2, "At most one load per compiled server bundle");
   for (const path of ["/", "/about", "/news", "/courses", "/achievements", "/apply"]) {
@@ -140,6 +152,25 @@ try {
     const html = await response.text();
     assert.match(html, /school-anniversary-mark\.webp/, path);
     assert.doesNotMatch(html, /retired-logo\.png|Retired homepage slogan/, path);
+    assert.doesNotMatch(html, /<main class="state-page" aria-busy="true"/, `${path} should open directly on the page content`);
+    if (path === "/achievements") {
+      const published = seed.hallOfFame.filter(record => record.is_published && record.name.trim());
+      const cards = html.match(/<article class="honoree-card"/g)?.length ?? 0;
+      assert.ok(cards > 0 && cards < published.length, "Render only the first batch of honorees");
+      for (const record of published) assert.ok(html.includes(record.id), "Search must retain every published record");
+      pass("the archive renders one batch while keeping all published profiles searchable");
+    }
+    if (path === "/news") {
+      const cards = html.match(/<article class="news-card"/g)?.length ?? 0;
+      assert.ok(cards > 0 && cards < archiveStories.length, "Render the first news batch only");
+      for (const story of archiveStories) assert.ok(html.includes(story.id), "Filters need all article summaries");
+      pass("long news feeds initially render a single batch while retaining all filter results");
+    }
+    if (path === "/apply") {
+      assert.match(html, /<a [^>]*href="https:\/\/school\.example\/admissions\.pdf"/);
+      assert.doesNotMatch(html, /<(object|iframe|embed)\b/);
+      pass("admissions links the published PDF without loading its viewer on arrival");
+    }
   }
   pass("all public pages use the current school mark and ignore retired CMS branding");
   assert.equal(publicReads, warmedReads, "All server-rendered pages should reuse cached public data");

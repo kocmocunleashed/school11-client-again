@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { schoolSiteUrl } from "@/lib/school-site-url";
-import { Roboto_Condensed } from "next/font/google";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { schoolBrandName } from "@/components/site/school-brand";
 import "./globals.css";
 
-const robotoCondensed = Roboto_Condensed({
+const robotoCondensed = localFont({
+  src: "./fonts/school-ui.woff2",
+  weight: "400 900",
   variable: "--font-sans",
-  subsets: ["latin", "cyrillic", "cyrillic-ext"],
   display: "swap",
 });
 
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="mn" className={`${robotoCondensed.variable} ${robotoCondensed.className}`} data-scroll-behavior="smooth">
       <body>
         {children}
-        <Analytics />
+        {process.env.VERCEL === "1" && <Analytics />}
       </body>
     </html>
   );

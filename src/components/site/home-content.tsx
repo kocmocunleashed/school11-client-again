@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { SiteLink } from "./site-link";
 import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import anniversaryFacts from "@/lib/data/anniversary-facts.json";
@@ -35,7 +35,7 @@ export function HomeContent({ children }: { children: ReactNode }) {
       <section className="home-news shell" id="news">
         <div className="section-heading">
           <h2>Сургуулийн мэдээ</h2>
-          <Link href="/news" className="text-action">Бүх мэдээ <ArrowUpRight /></Link>
+          <SiteLink href="/news" className="text-action">Бүх мэдээ <ArrowUpRight /></SiteLink>
         </div>
         <NewsBrowser home />
       </section>
@@ -43,6 +43,6 @@ export function HomeContent({ children }: { children: ReactNode }) {
     <LandingTimeline />
     <Podcasts />
     {children}
-    <section className="join-section shell"><Link className="join-link" href="/apply"><h2>{copy.join_title}</h2><ArrowUpRight aria-hidden="true" /></Link></section>
+    <section className="join-section shell"><SiteLink className="join-link" href="/apply"><h2>{copy.join_title}</h2><ArrowUpRight aria-hidden="true" /></SiteLink></section>
   </main>;
 }

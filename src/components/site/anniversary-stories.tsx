@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { SiteLink } from "./site-link";
 
 const sampleMemories = [
   {
@@ -24,9 +24,9 @@ export function AnniversaryPortraits() {
         <header className="anniversary-heading">
           <h2 id="anniversary-portraits-title">Түүхэнд үлдсэн нэрс</h2>
           <p>Сургуулийн нэр хүндийг өндөрт өргөсөн багш, үе үеийн төгсөгчид.</p>
-          <Link className="anniversary-archive-link" href="/achievements#hall-of-fame">
+          <SiteLink className="anniversary-archive-link" href="/achievements#hall-of-fame">
             Сурагчдын амжилтыг үзэх <ArrowUpRight size={18} aria-hidden="true" />
-          </Link>
+          </SiteLink>
         </header>
         <figure className="anniversary-archive-photo">
           <Image src="/school-staff-archive.jpg" alt="11 дүгээр сургуулийн багш, ажилчдын хамтын зураг" width={1200} height={728} sizes="(max-width: 767px) 90vw, 550px" />

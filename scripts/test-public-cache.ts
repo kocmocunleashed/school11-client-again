@@ -16,7 +16,12 @@ const tables: Record<string, Row[]> = {
   podcasts: seed.podcasts as unknown as Row[],
   application_results: [], rate_limits: [], admin_audit_logs: [],
 };
-for (const row of tables.school_settings) row.id = randomUUID();
+// A migrated school may still have the former logo and slogan in settings.
+Object.assign(tables.school_settings[0], {
+  id: randomUUID(),
+  logo_url: "https://school.example/retired-logo.png",
+  site_copy: { hero_line_1: "Retired homepage slogan" },
+});
 const publicTables = [
   "news", "teachers", "school_settings", "achievement_years", "course_sections", "hall_of_fame",
   "calendar_events", "landing_timeline_entries", "podcasts",
@@ -122,12 +127,21 @@ try {
   assert.equal(publicReads, readsPerLoad, "Repeated public refreshes should reuse the shared cache");
   // Next may compile the loader separately for RSC and Route Handlers. Each
   // bundle gets a stable entry; both must reuse it and share invalidation.
-  const page = await request("/"); assert.equal(page.status, 200); await page.text();
+  const page = await request("/");
+  assert.equal(page.status, 200);
+  const home = await page.text();
+  assert.match(home, /<h1[^>]*id="home-title"[^>]*>Нийслэлийн 11-р сургууль<\/h1>/);
+  assert.doesNotMatch(home, /Жишээ эшлэлүүд/);
   const warmedReads: number = publicReads;
   assert.ok(warmedReads <= readsPerLoad * 2, "At most one load per compiled server bundle");
   for (const path of ["/", "/about", "/news", "/courses", "/achievements", "/apply"]) {
-    const response = await request(path); assert.equal(response.status, 200, path); await response.text();
+    const response = await request(path);
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    assert.match(html, /school-anniversary-mark\.webp/, path);
+    assert.doesNotMatch(html, /retired-logo\.png|Retired homepage slogan/, path);
   }
+  pass("all public pages use the current school mark and ignore retired CMS branding");
   assert.equal(publicReads, warmedReads, "All server-rendered pages should reuse cached public data");
   pass(`10 API refreshes and all six SSR pages reuse cached data (${warmedReads} total database queries)`);
 

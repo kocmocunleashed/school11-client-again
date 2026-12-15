@@ -4,7 +4,7 @@ An independent redesign in a new folder, based on the data and application logic
 
 ## CMS and backend
 
-The original CMS is integrated with the redesign. See [CMS_SETUP.md](./CMS_SETUP.md) for database setup, new migrations, the editing map, and verification details. `/admin/mock` previews all managed content locally; `/admin/login` uses the original authenticated backend. Hall of Fame records and homepage/About text now have editors.
+See [CMS_SETUP.md](./CMS_SETUP.md) for database setup, migrations, the editing map, and verification details. `/admin/mock` previews managed content locally. `/admin/login` uses the authenticated backend.
 
 ## Run locally
 
@@ -17,19 +17,19 @@ Open http://localhost:3011. Production: `bun run build`, then `bun run start --p
 
 ## Styling
 
-Tailwind CSS v4 runs through `@tailwindcss/postcss`. `src/app/globals.css` loads the shared theme, base, public components, and utilities layers. Admin styles load under the admin layout; calendar, management-card, and homepage timeline styles load with their components. Utilities in JSX override the shared component styles.
+Tailwind CSS v4 runs through `@tailwindcss/postcss`. The root stylesheet loads the theme, base rules and utilities. See [design.md](./design.md) for the visual direction and review checklist.
 
-- `src/styles/theme.css` maps the school's colors, fonts, and fluid spacing to Tailwind tokens, such as `text-school-ink`, `font-ui`, and `pt-school-3`.
-- `src/styles/base.css` keeps the existing reset and CSS variables. Tailwind Preflight is intentionally omitted to preserve the current typography and native form controls.
-- `src/styles/public.css` and `src/styles/admin.css` use `@apply` for shared styles. Each references the theme so Next.js can compile imported stylesheets independently, and admin rules stay in the components layer. One-off layouts also use utilities directly in JSX.
-- Custom CSS remains for the dimensional “11”, orbital artwork, gradients, and keyframe animations. Existing media queries retain their exact breakpoints, including reduced-motion behavior.
+- `src/styles/theme.css` maps the school's colors, fonts and spacing to Tailwind utilities.
+- `src/styles/base.css` supplies the reset, shared tokens, school identity, keyboard focus and reduced-motion behavior.
+- The public layout loads `src/styles/public.css`. Home, news, achievements, calendar, staff profiles and timeline load their own styles. The admin layout loads `src/styles/admin.css`.
+- `src/components/site/school-brand.tsx` supplies the short school name and the current 1947–2027 mark. Keep the browser and Apple icons in sync with `public/school-anniversary-mark.webp`.
 
 Use literal Tailwind class names so source detection can find them. For conditional styling, select complete class strings instead of constructing utility names dynamically.
 
 ## Scope
 
 - Original responsive Mongolian homepage, school information, academic catalog, achievement timeline, news index and reader, admissions interface, navigation and footer.
-- Student-yearbook direction: sunflower yellow, ultramarine, pink paper, and Cyrillic Golos Text. A pointer-responsive dimensional “11”, campus postcard, and tilted academic panels give the public site its own identity. The sculpture uses CSS transforms, not a WebGL dependency. Reduced-motion preferences are respected.
+- School yearbook styling pairs Roboto Condensed with a PT Serif homepage heading, a navy campus photograph, sunflower yellow, cobalt and pink paper accents.
 - Existing Supabase adapters, API routes, PDF guide, admin screens, and local admin demo retained. No environment secrets copied from the source.
 - Mobile menu traps keyboard focus, closes with Escape, and restores focus. News dialogs have equivalent keyboard behavior. Achievement years support arrow keys, Home and End.
 
@@ -37,9 +37,9 @@ Use literal Tailwind class names so source detection can find them. For conditio
 
 Phillips Exeter Academy (https://exeter.edu/) and Highgate School (https://www.highgateschool.org.uk/) informed only the information hierarchy: school identity, academics, school life, news, and admissions. No school copy, branding, images or source code was taken from those sites. The visual composition and Mongolian homepage copy are original.
 
-The school seal and the 1947–2027 anniversary logo come from the supplied anniversary materials. The campus photograph comes from the source project and carries an iKon watermark. Retain its attribution and confirm publication permission or replace it with a school-owned photograph before launch.
+The school provided the 1947–2027 anniversary artwork. The campus photograph comes from the source project and carries an iKon watermark. Retain its attribution and confirm publication permission or replace it with a school-owned photograph before launch.
 
-Fallback news, teachers, timelines, statistics, contact information and the inherited admissions PDF are preview content and require school review. A Mongolian preview notice is displayed when fallback news is in use. Do not publish sample achievements as verified facts. Configure Supabase with the existing environment variables to use approved school content. The admissions result API requires its backend configuration; local preview does not fabricate admission decisions.
+Fallback news, teachers, timelines, statistics, contact information and the inherited admissions PDF are preview content and require school review. When Supabase is unconfigured the site shows a Mongolian preview notice and labeled sample memories. Do not publish sample achievements as verified facts. Configure Supabase with the existing environment variables to use approved school content. The admissions result API requires its backend configuration; local preview does not fabricate admission decisions.
 
 Public navigation intentionally excludes the admin area, empty social links, and the inherited decorative game. All public text uses Mongolian; the location is Ulaanbaatar, Mongolia.
 
@@ -108,7 +108,7 @@ negotiated `Content-Encoding` header; local integration does not emulate Vercel'
 
 ## Hall of Fame
 
-When configured, records come from the `hall_of_fame` CMS table. The bundled JSON is used only to seed the database or show an unconfigured preview. The homepage shows up to 12 featured named highlights; `/achievements#hall-of-fame` exposes all 172 source records (42 international, 130 national) with search by name, competition, medal or year and scope filters. One source record has no name and is imported as an unpublished draft. These are records, not a claim of 172 unique people: a student can appear in both source categories. Homepage highlights avoid repeating the same displayed name.
+Published records from the `hall_of_fame` CMS table appear at `/achievements#hall-of-fame`. The homepage links to this archive. Visitors can filter by scope or search by name, competition, medal or year. The seed snapshot has 172 records (42 international, 130 national). Students can appear in both categories. One unnamed record remains an unpublished draft. The bundled snapshot also supplies the unconfigured preview.
 
 `src/lib/data/hall-of-fame.json` is the original attributed seed snapshot retrieved on 2026-09-05 from the public school Hall of Fame's `ouom.json` and `uom.json` at https://www.famhall.school11.edu.mn/. Its medal records currently extend through 2024. Names and medal facts come from that source, not sample generation. Portrait URLs follow the source site's rendered paths; failed images become initials. Years omitted by the source are explicitly labeled as unspecified. No live data synchronization is implied.
 
@@ -129,11 +129,11 @@ raw sizes and gzip estimates; it does not measure browser load times.
 
 ## Page payloads, article loading, and image delivery
 
-The shared server cache still holds the complete published dataset. Route
-projections trim the data passed to the public browser provider: admissions uses
-settings; courses uses courses/events; About uses management and year summaries;
-achievements uses years and medalists; news uses summaries; home uses six news
-summaries, course counts, its timeline/podcasts and twelve distinct highlights.
+The server caches the complete published dataset. Each page receives the
+settings and collections it uses. Home gets up to three news summaries, the
+historical timeline and podcasts. About gets management and year summaries.
+Courses gets programs and calendar events. Achievements gets years and
+medalists. News gets article summaries. Admissions uses only settings.
 The legacy `/api/site-data` response remains available for compatibility.
 
 Public article bodies load from `/api/news/[id]` when opening a news dialog.

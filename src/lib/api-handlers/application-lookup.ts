@@ -5,7 +5,7 @@ import { applicationCodePattern, normalizeApplicationCode } from "../admin-valid
 
 const lookupRateLimits = new Map<string, { count: number; resetAt: number }>();
 
-export async function checkApplicationLookupLimit(req: Request) {
+async function checkApplicationLookupLimit(req: Request) {
   const key = await makeRateLimitKey("application_lookup", getClientIp(req));
   return consumeSharedRateLimit(
     lookupRateLimits,

@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
+import { AnniversaryMark } from "./school-brand";
 
 const anniversaryItems: { title: string; description: string; href?: string }[] = [
   {
@@ -76,24 +77,22 @@ const anniversaryCompetitions = [
 export function AnniversaryPlan() {
   return (
     <section className="anniversary-plan" id="oin-ajil" aria-labelledby="anniversary-plan-title">
-      <div className="shell mx-auto w-[var(--shell)] max-w-[1100px]">
+      <div className="shell max-w-[1100px]">
         <header className="section-heading anniversary-plan-header">
-          <div>
-            <h2 id="anniversary-plan-title">80 жилийн ойн төлөвлөгөө</h2>
-            <p className="anniversary-motto">Бахдам түүхийн эзэд — Бидний 80 жил</p>
-          </div>
-          <Image className="anniversary-logo" src="/school-anniversary-logo.jpg" alt="11 дүгээр сургуулийн 80 жилийн ойн лого, 1947–2027" width={1056} height={824} sizes="(max-width: 700px) 92px, 156px" />
+          <h2 id="anniversary-plan-title">80 жилийн ойн төлөвлөгөө</h2>
+          <AnniversaryMark alt="11-р сургуулийн 80 жилийн ой, 1947–2027" />
         </header>
         {planGroups.map(({ title, start, end }) => (
           <div className="anniversary-plan-group" key={title}>
             <h3>{title}</h3>
             <ol className="anniversary-grid" start={start + 1} role="list">
               {anniversaryItems.slice(start, end).map(({ title, description, href }, index) => (
-                <li className="anniversary-card" key={title}>
-                  <span aria-hidden="true">{String(start + index + 1).padStart(2, "0")}</span>
-                  <h4>{title}</h4>
-                  <p>{description}</p>
-                  {href && <a className="anniversary-plan-link" href={href}>Уулзалтын хуваарь <ArrowDown size={16} aria-hidden="true" /></a>}
+                <li key={title}>
+                  <details>
+                    <summary><span aria-hidden="true">{String(start + index + 1).padStart(2, "0")}</span>{title}</summary>
+                    <p>{description}</p>
+                    {href && <a className="anniversary-plan-link" href={href}>Уулзалтын хуваарь <ArrowDown size={16} aria-hidden="true" /></a>}
+                  </details>
                 </li>
               ))}
             </ol>

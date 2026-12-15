@@ -33,7 +33,7 @@ const preparation = [
 export function AlumniReunion() {
   return (
     <section className="alumni-reunion" id="khutulbur" aria-labelledby="alumni-reunion-title">
-      <div className="shell mx-auto w-[var(--shell)] max-w-[1100px]">
+      <div className="shell max-w-[1100px]">
         <header className="anniversary-heading">
           <h2 id="alumni-reunion-title">Төгсөгчдийн уулзалтын хуваарь</h2>
           <p>Ирэх 80 жилийн түүхэн ойгоо угтан «11-р сургуулийн түүхийн ном» бүтээх болон түүхэн архивыг бүрдүүлэх зорилготой уулзалтад үе үеийн төгсөгч та бүхнийг урьж байна.</p>

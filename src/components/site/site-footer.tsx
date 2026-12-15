@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import type { SchoolSettings } from "@/types/database";
 import styles from "./site-footer.module.css";
-import { schoolBrandName } from "./school-brand";
+import { allLinks } from "./navigation";
+import { SchoolBrand, schoolBrandName } from "./school-brand";
 
 const socialIcons = {
   Facebook: <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.095 10.125 24v-8.437H7.078v-3.49h3.047v-2.66c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.931-1.956 1.887v2.264h3.328l-.532 3.49h-2.796V24C19.612 23.095 24 18.1 24 12.073Z" />,
@@ -19,16 +19,7 @@ export function SiteFooter({ settings }: { settings: SchoolSettings }) {
       <div className={styles.inner}>
         <div className={styles.grid}>
           <div className={styles.identity}>
-            <Link className={styles.brand} href="/" aria-label="Нүүр хуудас">
-              <Image
-                src="/school-anniversary-mark.webp"
-                alt=""
-                width={459}
-                height={302}
-                sizes="(max-width: 600px) 76px, 94px"
-              />
-              <strong>{schoolBrandName}</strong>
-            </Link>
+            <SchoolBrand />
             {socials.length > 0 && (
               <div className={styles.socials}>
                 {socials.map(([url, label]) => (
@@ -39,14 +30,13 @@ export function SiteFooter({ settings }: { settings: SchoolSettings }) {
               </div>
             )}
           </div>
-          <nav className={styles.column} aria-label="Сургуулийн хөтөлбөрүүд">
-            <h2>Хөтөлбөрүүд</h2>
-            <Link href="/courses">Сургалт</Link>
-            <Link href="/courses#course-olympiad">Олимпиадын бэлтгэл</Link>
-            <Link href="/courses#course-club">Клуб ба дугуйлан</Link>
-            <Link href="/achievements">Амжилт</Link>
+          <nav className={styles.column} aria-label="Сайтын цэс">
+            <h2>Сайтын цэс</h2>
+            <div className={styles.links}>
+              {allLinks.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+            </div>
           </nav>
-          <div className={styles.column}>
+          <div className={styles.column} id="contact">
             <h2>Холбоо барих</h2>
             <a href={`tel:${settings.phone.replace(/\s/g, "")}`}><Phone size={18} aria-hidden="true" /><span>{settings.phone}</span></a>
             <a href={`mailto:${settings.email}`}><Mail size={18} aria-hidden="true" /><span>{settings.email}</span></a>
@@ -55,12 +45,6 @@ export function SiteFooter({ settings }: { settings: SchoolSettings }) {
         </div>
         <div className={styles.bottom}>
           <p>© {new Date().getFullYear()} {schoolBrandName}.</p>
-          <nav aria-label="Нэмэлт холбоосууд">
-            <Link href="/">Нүүр</Link>
-            <Link href="/about">Бидний тухай</Link>
-            <Link href="/apply">Элсэх</Link>
-            <Link href="/news">Мэдээ</Link>
-          </nav>
         </div>
       </div>
     </footer>

@@ -4,18 +4,30 @@
 
 /* Shared CMS controls and states use Tailwind's component layer; individual
    page layouts live beside their markup in admin-app.tsx. */
-.admin-brand img { @apply size-[46px] object-contain; }
-.admin-brand small { @apply font-medium text-[#aebdd0]; }
-.admin-sidebar button, .admin-logout, .admin-public-link { @apply flex min-h-[44px] items-center gap-[.65rem] border-0 bg-transparent px-3 py-[.65rem] text-left text-[#cfdae7]; }
-.admin-sidebar button:hover, .admin-logout:hover, .admin-public-link:hover { @apply bg-white/[.12] text-white; }
-.admin-sidebar button.active { @apply bg-school-gold text-school-ink font-bold; }
+.admin-sidebar {
+  @apply sticky top-0 flex h-svh flex-col gap-4 overflow-y-auto px-4 py-5 text-white;
+  background: var(--masthead-blue);
+}
+.admin-sidebar nav { @apply grid gap-1; }
+.admin-section-select { display: none; }
+.admin-logout { margin-top: auto; }
+.admin-card-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 16px; }
+.admin-brand { border-bottom: 1px solid #ffffff40; padding-bottom: 16px; }
+.admin-brand .site-brand { font-size: 1.125rem; }
+.admin-brand .anniversary-mark { width: 76px; }
+.admin-sidebar button { @apply flex min-h-[44px] items-center gap-[.65rem] border-0 bg-transparent px-3 py-[.65rem] text-left text-[#cfdae7]; }
+.admin-sidebar button:hover { @apply bg-white/[.12] text-white; }
+.admin-sidebar button[aria-current="page"] { @apply bg-school-gold text-school-ink font-bold; }
 .admin-sidebar :focus-visible { outline-color: var(--gold); box-shadow: 0 0 0 3px var(--ink); }
 .admin-demo-bar span { @apply grid gap-[.15rem]; }
 .admin-demo-bar strong { @apply text-[0.897rem] tracking-[.08em] text-[#3b2d06] uppercase; }
 .admin-demo-bar button { @apply inline-flex flex-none items-center gap-[.45rem] border-0 bg-[#3b2d06] px-[.7rem] py-2 text-white; }
+.admin-title { @apply mb-6 flex flex-wrap items-center justify-between gap-4; }
 .admin-title h1 { @apply [font-family:var(--font-display),serif] text-[clamp(2.25rem,4vw,3.5rem)] font-extrabold leading-[1.1]; }
 .admin-main button { @apply min-h-11; }
-.admin-primary { @apply inline-flex items-center gap-2 rounded-full border-0 bg-school-blue px-4 py-[.55rem] font-extrabold text-white; }
+.admin-main button:disabled { cursor: default; }
+.admin-main .admin-danger { color: var(--danger); }
+.admin-primary { @apply inline-flex items-center justify-center gap-2 rounded-full border-0 bg-school-blue px-4 py-[.55rem] font-extrabold text-white; }
 .admin-primary:not(:disabled):hover { @apply bg-school-deep; }
 .admin-primary:disabled { @apply opacity-60; }
 .admin-card-link {
@@ -24,78 +36,90 @@
 }
 .admin-card-link:hover { @apply bg-school-soft; }
 .admin-card-link svg { @apply text-school-blue; }
-.admin-table { @apply w-full min-w-[760px] border-collapse bg-white; }
+.admin-table-wrap { overflow-x: auto; }
+.admin-table td:last-child { white-space: nowrap; }
+.admin-filters { flex-wrap: wrap; }
+.admin-table { @apply w-full min-w-[640px] border-collapse bg-white; }
 .admin-table th, .admin-table td { @apply [border-bottom:1px_solid_var(--line)] px-[.85rem] py-3 text-left align-top; }
 .admin-table th { @apply bg-school-soft text-sm tracking-[.06em] text-school-ink uppercase; }
-.admin-table button, .admin-tabs button, .admin-list button, .admin-title button:not(.admin-primary) { @apply m-0.5 border border-solid border-school-muted bg-white px-[.6rem] py-[.42rem] text-school-ink; }
+.admin-main :where(button:not(.admin-primary, .admin-card-link, .teacher-admin-card, .admin-demo-bar button)) { @apply m-0.5 border border-solid border-school-muted bg-white px-[.6rem] py-[.42rem] text-school-ink; }
 .admin-table .mini { @apply border-[#a7c6e5] bg-school-soft text-school-deep; }
 .admin-panel, .admin-form, .admin-list, .admin-split > div { @apply mt-[1.2rem] border border-solid border-school-line bg-white p-[1.2rem]; }
 .admin-form { @apply grid max-w-[820px] gap-[.9rem]; }
 .admin-form.wide { @apply max-w-[980px]; }
-.admin-field > span, .login-card label { @apply text-[0.897rem] font-extrabold text-[#475467]; }
-.admin-field input, .admin-field select, .admin-field textarea, .admin-filters select, .admin-form > input { @apply min-h-[44px] w-full border border-solid border-school-muted bg-white px-3 py-[.65rem] text-school-ink; }
+.admin-field > span, .admin-field > legend, .login-card label { @apply text-[0.897rem] font-extrabold text-[#475467]; }
+.admin-field input, .admin-field select, .admin-field textarea, .admin-filters select { @apply min-h-[44px] w-full border border-solid border-school-muted bg-white px-3 py-[.65rem] text-school-ink; }
 .admin-field textarea, .admin-form textarea { @apply min-h-[110px] resize-y; }
 .admin-field textarea.large { @apply min-h-[300px]; }
-.admin-split { @apply grid grid-cols-2 gap-[1.2rem]; }
+.admin-split { @apply grid items-start grid-cols-2 gap-[1.2rem]; }
+.admin-split > *, .admin-field, .admin-field > div, .admin-form { min-width: 0; }
+.admin-main :is(input, textarea, select) { max-width: 100%; }
 .upload-link-row input { @apply min-w-0; }
 .upload-preview { @apply max-h-[220px] w-[min(360px,100%)] object-cover; }
 .upload-preview.circle { @apply size-[130px] rounded-full border-4 border-solid border-school-gold; }
-.teacher-admin-card { @apply grid min-h-[190px] justify-items-center gap-2 border-0 bg-white p-4 text-school-ink; }
+.teacher-admin-card { @apply grid min-h-[190px] justify-items-center gap-2 border border-solid border-school-line bg-white p-4 text-school-ink; }
 .teacher-admin-card:hover { @apply bg-school-soft; }
 .teacher-admin-card div { @apply flex size-[90px] items-center justify-center overflow-hidden rounded-full bg-school-blue text-[1.61rem] font-black text-white; }
 .teacher-admin-card img { @apply size-full object-cover; }
 .teacher-admin-card span { @apply text-school-muted; }
 .admin-tabs button.active { @apply border-school-blue bg-school-blue text-white; }
 .admin-list { @apply grid gap-[.45rem]; }
-.admin-list button { @apply flex w-full items-center justify-between text-left; }
+.admin-list:empty { display: none; }
+.admin-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.admin-list button { @apply flex items-center justify-between gap-3 text-left; overflow-wrap: anywhere; }
 .admin-list button.active { @apply border-school-blue bg-school-soft text-school-blue; }
-.admin-list span { @apply text-[0.897rem] text-school-danger; }
-.achievements-admin-split { @apply items-start; }
+.admin-list span { @apply text-[0.897rem] text-school-muted; }
+.admin-list, .admin-form { overflow-wrap: anywhere; }
+.admin-actions { @apply flex flex-wrap justify-end gap-[.6rem]; }
 .grouped-achievement-list section { @apply grid gap-[.4rem] [border-bottom:1px_solid_var(--line)] pb-[.8rem]; }
 .grouped-achievement-list h3 { @apply [font-family:var(--font-sans),sans-serif] text-[0.897rem] tracking-[.05em] text-school-blue uppercase; }
 .admin-toast { @apply fixed top-6 right-6 z-[2000] px-4 py-3 font-extrabold text-white; }
 .admin-toast.success { @apply bg-school-success; }
 .admin-toast.error { @apply bg-school-danger; }
 .login-card {
-  @apply grid w-full max-w-[390px] gap-[.8rem] border border-solid border-school-ink bg-school-paper p-8 text-left text-school-ink;
+  @apply grid w-full max-w-[390px] gap-[.8rem] border border-solid border-school-ink bg-school-paper p-[clamp(20px,5vw,32px)] text-left text-school-ink;
   box-shadow: var(--card-shadow);
 }
 .login-home { @apply mx-auto mb-2 grid place-items-center; }
-.login-card h1 { @apply text-center text-[2.3rem] font-extrabold; }
-.login-card input { @apply min-h-12 border border-solid border-school-muted px-3 py-[.65rem]; }
+.login-card h1 { @apply text-center text-[clamp(1.8rem,5vw,2.2rem)] font-extrabold; }
+.login-card input { @apply min-w-0 w-full min-h-12 border border-solid border-school-muted px-3 py-[.65rem]; }
 .login-card button { @apply min-h-12 rounded-full border-0 bg-school-blue font-black text-white; }
 .login-card button:not(:disabled):hover { @apply bg-school-deep; }
 .login-card button:disabled { @apply opacity-60 cursor-wait; }
-.login-card p:not(.login-kicker) { @apply text-center text-[0.966rem] text-school-danger; }
-.login-card.shake { @apply animate-[shake_.26s_ease]; }
+.login-card p { @apply text-center text-[0.966rem] text-school-danger; }
 .cms-record-list { @apply max-h-[70vh] overflow-auto; }
 .cms-record-list button { @apply gap-[15px]; }
 .cms-record-list small { @apply text-[13px]; }
 .cms-medal-fields { @apply grid min-w-0 gap-3 border border-solid border-school-line p-[15px]; }
 .cms-medal-fields legend { @apply text-[15px] font-bold; }
 
-@media (prefers-reduced-motion: reduce) { .login-card.shake { animation: none; } }
-
-/* Keep the existing error shake; its timing and motion are deliberately small. */
-@keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
-
 @media (max-width: 980px) {
-  .admin-sidebar nav { @apply grid-cols-4; }
+  .admin-sidebar { position: relative; height: auto; }
+  .admin-sidebar nav { display: none; }
+  .admin-section-select { @apply block rounded-md border-0 bg-school-paper text-school-ink px-3 min-h-11; }
+  .admin-brand { padding-right: 46px; }
+  .admin-logout { position: absolute; top: 20px; right: 16px; }
+  .admin-logout span { @apply sr-only; }
 }
 
 @media (max-width: 700px) {
-  .admin-sidebar nav { @apply grid-cols-2; }
   .admin-split { @apply grid-cols-1; }
+  .admin-form, .admin-panel, .admin-list, .admin-split > div { @apply p-4; }
+  .admin-table { display: block; min-width: 0; background: transparent; }
+  .admin-table thead { @apply sr-only; }
+  .admin-table tbody { display: grid; gap: 14px; }
+  .admin-table tr { @apply flex flex-wrap items-center justify-between gap-2 border border-solid border-school-line bg-white p-4; }
+  .admin-table td { @apply border-0 p-0 text-base; overflow-wrap: anywhere; }
+  .admin-table td:first-child { @apply w-full text-lg font-bold; }
+  .admin-table td:last-child { @apply w-full flex gap-2; }
+  .admin-table td:last-child button { flex: 1; }
+  .admin-card-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+  .admin-card-link { padding: 12px; font-size: 1rem; overflow-wrap: anywhere; }
   .admin-demo-bar button { @apply w-full justify-center; }
 }
 
-@media (max-width: 430px) {
-  .admin-sidebar nav { @apply grid-cols-1; }
-}
 
-.calendar-admin .admin-title { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .calendar-admin .admin-form > label { display: block; font-size: 0.977rem; }
 .calendar-admin .admin-form label > input:not([type="checkbox"]), .calendar-admin .admin-form select, .calendar-admin .admin-form textarea { display: block; width: 100%; min-height: 44px; margin-top: .4rem; border: 1px solid var(--slate); padding: .65rem .75rem; background: white; font: inherit; }
 .calendar-admin .admin-form label > input[type="color"] { max-width: 100px; }
-.calendar-admin .admin-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .6rem; }
 }

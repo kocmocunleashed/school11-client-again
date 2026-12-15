@@ -13,7 +13,7 @@ export type PublicSiteData = {
   achievements: AchievementYear[]; courses: CourseSection[]; hallOfFame: HallRecord[];
   preview: boolean;
 };
-export function publicSettings(settings: SchoolSettings | null): SchoolSettings {
+function publicSettings(settings: SchoolSettings | null): SchoolSettings {
   return { ...fallbackSettings, ...settings, site_copy: { ...defaultSiteCopy, ...settings?.site_copy } };
 }
 export function publishableData(data: PublicSiteData): PublicSiteData {

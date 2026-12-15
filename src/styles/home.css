@@ -1,0 +1,467 @@
+@reference "./theme.css";
+
+@layer components {
+.school-introduction {
+  padding-block: var(--section-space);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(28px, 6vw, 92px);
+  align-items: center;
+}
+.school-introduction h2, .join-section h2 { white-space: pre-line; }
+.school-introduction > div:first-child p {
+  margin-top: 20px;
+  color: var(--slate);
+  font: 1rem/1.65 var(--font-reading);
+}
+.school-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.school-numbers p {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 2px solid var(--blue);
+}
+.school-numbers strong { font-size: clamp(2.5rem, 4.2vw, 4rem); line-height: 1; letter-spacing: -.04em; }
+.school-numbers span { font-size: .9375rem; line-height: 1.4; color: var(--slate); }
+.home-news { padding-bottom: var(--section-space); }
+.join-section { margin-block: var(--section-space); background: var(--gold); }
+.join-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: clamp(24px, 4vw, 56px);
+}
+.join-link h2 { font-size: clamp(2rem, 5vw, 4.5rem); line-height: 1.08; }
+.join-link > svg {
+  width: clamp(36px, 6vw, 80px);
+  height: auto;
+  color: var(--blue);
+  stroke-width: 1.5;
+  transition: transform .2s ease;
+}
+.join-link:hover > svg { transform: translate(4px, -4px); }
+@media (max-width: 740px) {
+  .school-introduction { grid-template-columns: 1fr; }
+  .school-numbers { column-gap: 12px; }
+}
+
+/* Podcasts */
+.podcasts-section { background: var(--blue-soft); padding: clamp(2.5rem, 5vw, 5rem) 0; color: var(--ink); }
+.podcast-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; padding: 0; margin: 0; list-style: none; }
+.podcast-grid > li { min-width: 0; }
+.podcast-card { display: block; height: 100%; padding: 8px; background: var(--paper); border-radius: 0; border: 1px solid var(--ink); box-shadow: var(--card-shadow); transition: transform .18s ease, box-shadow .18s ease; }
+.podcast-card:hover { transform: translateY(-2px); box-shadow: 4px 6px 0 var(--blue); }
+.podcast-card:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
+.podcast-thumbnail { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 0; background: var(--blue-soft); color: var(--blue); }
+.podcast-thumbnail img { object-fit: cover; }
+.podcast-play { position: absolute; right: 12px; bottom: 12px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--blue); color: white; }
+.podcast-details { display: grid; grid-template-columns: 36px minmax(0, 1fr) 16px; gap: 9px; padding: 16px 6px 8px; align-items: start; }
+.podcast-logo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); overflow: hidden; }
+.podcast-logo img { width: 100%; height: 100%; object-fit: cover; }
+.podcast-details h3 { font-family: inherit; font-size: 1.25rem; line-height: 1.3; font-weight: 700; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.podcast-details p { margin: 8px 0 0; font-size: .875rem; color: var(--slate); overflow-wrap: anywhere; }
+.podcast-external { color: var(--blue); margin-top: 2px; }
+@media (max-width: 1000px) { .podcast-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .podcast-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Anniversary archive and programme */
+.anniversary-plan {
+  padding-block: clamp(36px, 4.5vw, 64px);
+  background: var(--blue-soft);
+  color: var(--ink);
+}
+
+.public-site .anniversary-plan-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
+@media (max-width: 540px) {
+  .public-site .anniversary-plan-header h2 { font-size: clamp(1.75rem, 7.5vw, 2.125rem); }
+}
+.anniversary-program {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 24px;
+  margin-top: clamp(26px, 4vw, 44px);
+}
+.anniversary-program > section {
+  border-top: 2px solid var(--ink);
+  padding-top: 16px;
+}
+.anniversary-program h3,
+.anniversary-media h3 {
+  font-size: clamp(1.375rem, 3vw, 2rem);
+  font-weight: 750;
+}
+.anniversary-program ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 8px 22px;
+  margin-top: 12px;
+  margin-bottom: 0;
+  padding-inline-start: 1.125rem;
+}
+.anniversary-program li::marker { color: var(--blue); }
+.anniversary-media {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px 28px;
+  margin-top: clamp(26px, 4vw, 44px);
+  padding: var(--card-padding);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--card-shadow);
+}
+.anniversary-media img { width: min(100%, 160px); height: auto; }
+.anniversary-media > div { flex: 1 1 16rem; min-width: 0; }
+.anniversary-media p {
+  margin-top: 6px;
+  font: 1rem/1.65 var(--font-reading);
+  color: var(--slate);
+}
+.anniversary-media-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+  margin-top: 8px;
+}
+.anniversary-media-links a {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.anniversary-plan-group + .anniversary-plan-group {
+  margin-block-start: clamp(24px, 3.5vw, 40px);
+}
+.anniversary-plan-group > h3 {
+  margin-block-end: 12px;
+  color: var(--blue-deep);
+  font-size: clamp(1.25rem, 2.45vw, 1.75rem);
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.anniversary-grid {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--card-shadow);
+}
+.anniversary-grid li + li { border-top: 1px solid var(--line); }
+.anniversary-grid summary {
+  cursor: pointer;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 18px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  list-style: none;
+}
+.anniversary-grid summary::-webkit-details-marker { display: none; }
+.anniversary-grid summary::after {
+  content: "+";
+  color: var(--blue);
+  font-size: 1.5rem;
+  margin-left: auto;
+}
+.anniversary-grid details[open] summary::after { transform: rotate(45deg); }
+.anniversary-grid summary span {
+  padding: 4px 7px;
+  background: var(--gold);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.anniversary-grid details[open] summary, .anniversary-grid summary:hover { color: var(--blue-deep); }
+.anniversary-grid p { color: var(--slate); padding: 0 18px 18px 64px; }
+.anniversary-grid a { margin-left: 64px; margin-bottom: 12px; }
+@media (max-width: 540px) {
+  .anniversary-grid summary { font-size: 1.125rem; gap: 10px; padding-inline: 14px; }
+  .anniversary-grid p { padding-inline: 14px; }
+  .anniversary-grid a { margin-left: 14px; }
+}
+.anniversary-grid p,
+.anniversary-heading > p,
+.anniversary-memory blockquote,
+.reunion-preparation p,
+.reunion-details p {
+  font-family: var(--font-reading);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.anniversary-plan-link,
+.anniversary-archive-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  color: var(--blue-deep);
+  font-weight: 750;
+}
+.anniversary-plan-link {
+  margin-block-start: 4px;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.anniversary-plan-link:hover,
+.anniversary-archive-link:hover {
+  color: var(--blue);
+}
+.alumni-reunion {
+  padding-block: var(--section-space);
+  background: var(--blue);
+  color: var(--paper);
+}
+.anniversary-heading {
+  margin-block-end: clamp(28px, 5vw, 48px);
+  text-align: center;
+}
+.anniversary-heading h2 {
+  margin-block: 10px 16px;
+}
+.anniversary-heading > p {
+  max-inline-size: 56ch;
+  margin-inline: auto;
+}
+.reunion-layout {
+  display: grid;
+  gap: clamp(20px, 3vw, 32px);
+  max-inline-size: 760px;
+  margin-inline: auto;
+}
+.reunion-panel {
+  min-inline-size: 0;
+  padding: clamp(14px, 3vw, 28px);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 5px 5px 0 var(--gold);
+  color: var(--ink);
+}
+.reunion-venue {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block-end: 18px;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--gold);
+  background: var(--blue-soft);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.reunion-venue svg {
+  color: var(--blue-deep);
+}
+.reunion-schedule {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.reunion-schedule :is(th, td) {
+  padding: 12px clamp(4px, 1vw, 12px);
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.reunion-schedule :is(th, td):first-child { padding-inline-start: 0; }
+.reunion-schedule :is(th, td):last-child { padding-inline-end: 0; text-align: end; }
+.reunion-schedule thead th {
+  padding-block: 8px;
+  border-block-end-color: var(--ink);
+  color: var(--slate);
+  font-size: .875rem;
+  font-weight: 700;
+}
+.reunion-schedule tbody th {
+  color: var(--blue-deep);
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  font-weight: 750;
+  white-space: nowrap;
+}
+.reunion-schedule td {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.reunion-schedule tbody tr:last-child > * { border-block-end: 0; }
+.reunion-schedule td span {
+  display: block;
+  margin-block-start: 3px;
+  color: var(--slate);
+  font-size: .875rem;
+  font-weight: 400;
+}
+.reunion-guide {
+  background: var(--blue-soft);
+}
+.reunion-guide h3,
+.reunion-details h3 {
+  font-size: clamp(1.5rem, 3vw, 1.875rem);
+  font-weight: 750;
+  line-height: 1.15;
+}
+.reunion-preparation {
+  margin: 10px 0 0;
+  padding-inline-start: 1.375rem;
+}
+.reunion-preparation li {
+  padding-block: 12px;
+  border-block-end: 1px solid var(--line);
+}
+.reunion-preparation li::marker {
+  color: var(--blue-deep);
+  font-weight: 750;
+}
+.reunion-preparation h4 {
+  margin-block-end: 4px;
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+.reunion-preparation p {
+  color: var(--slate);
+}
+.reunion-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding-block: 18px;
+  border-block: 1px solid color-mix(in srgb, var(--paper) 45%, transparent);
+}
+.reunion-details p {
+  margin-block-start: 8px;
+}
+.reunion-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.reunion-contacts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  color: var(--paper);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: .2em;
+}
+.reunion-contacts a:hover { color: var(--gold); }
+.public-site .reunion-contacts a:focus-visible {
+  outline-color: var(--gold);
+  box-shadow: none;
+}
+.reunion-signature {
+  margin-block-start: 24px;
+  text-align: center;
+  font-size: .9375rem;
+}
+@media (min-width: 960px) {
+  .reunion-layout {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    max-inline-size: none;
+  }
+  .reunion-details { grid-column: 1 / -1; }
+}
+.anniversary-portraits,
+.anniversary-memories {
+  padding-block: var(--section-space);
+  color: var(--ink);
+}
+.anniversary-portraits {
+  padding-block-end: clamp(32px, 4vw, 56px);
+  background: var(--paper);
+}
+.anniversary-memories {
+  background: var(--blue-soft);
+}
+.anniversary-portraits .anniversary-heading > p,
+.anniversary-memories .anniversary-heading > p {
+  color: var(--slate);
+}
+.anniversary-tribute {
+  display: grid;
+  align-items: center;
+  gap: 24px;
+}
+.anniversary-tribute .anniversary-heading {
+  margin: 0;
+  text-align: start;
+}
+.anniversary-tribute .anniversary-heading > p {
+  margin-inline: 0;
+}
+.anniversary-archive-link {
+  margin-block-start: 14px;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.anniversary-archive-photo {
+  margin: 0 4px 4px 0;
+  padding: 8px;
+  border: 1px solid var(--ink);
+  background: #fff;
+  box-shadow: var(--card-shadow);
+}
+.anniversary-archive-photo img {
+  inline-size: 100%;
+  block-size: auto;
+}
+.anniversary-archive-photo figcaption {
+  padding: 8px 4px 2px;
+  color: var(--slate);
+  font-size: .9375rem;
+}
+.anniversary-memory-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(16px, 3vw, 30px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.anniversary-memory {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 16px;
+  min-block-size: 100%;
+  margin: 0;
+  padding: var(--card-padding);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--card-shadow);
+}
+.anniversary-quote-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  background: var(--gold);
+  font-size: 2rem;
+  font-weight: 750;
+  line-height: 1;
+}
+.anniversary-memory blockquote {
+  margin: 0;
+}
+.anniversary-memory figcaption {
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--gold);
+  color: var(--blue-deep);
+  font-weight: 750;
+}
+@media (min-width: 768px) {
+  .anniversary-tribute {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    gap: clamp(32px, 6vw, 86px);
+  }
+  .anniversary-memory-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+}

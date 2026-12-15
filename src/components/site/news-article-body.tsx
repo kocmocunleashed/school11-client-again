@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { hasLocalPreview } from "@/lib/admin/mock-events";
 import type { NewsSummary } from "@/lib/public-page-data";
 import type { NewsArticle } from "@/types/database";
 
@@ -16,7 +17,7 @@ export function NewsArticleBody({ summary, preview }: { summary: NewsSummary; pr
     const controller = new AbortController();
     const load = async () => {
       try {
-        const local = preview ? await import("@/lib/admin/mock-public-data") : null;
+        const local = preview && hasLocalPreview() ? await import("@/lib/admin/mock-public-data") : null;
         let article = local?.readMockPublicArticle(summary.id);
         // Undefined means no local CMS exists yet. Null means a stored record
         // was removed/unpublished and must not resurrect the server seed.
@@ -35,6 +36,6 @@ export function NewsArticleBody({ summary, preview }: { summary: NewsSummary; pr
     return () => controller.abort();
   }, [summary, preview, attempt]);
   return <div className="article-body" aria-live="polite" aria-busy={!value}>
-    {!value ? <p role="status">Мэдээг ачаалж байна…</p> : value.error ? <><p role="alert">{value.error}</p><button type="button" className="secondary-button" onClick={event => { event.currentTarget.closest('[role="dialog"]')?.querySelector<HTMLButtonElement>(".dialog-close")?.focus(); setResult(null); setAttempt(count => count + 1); }}>Дахин оролдох</button></> : <p>{value.article?.body_mn || summary.excerpt_mn}</p>}
+    {!value ? <p role="status">Мэдээг ачаалж байна…</p> : value.error ? <><p role="alert">{value.error}</p><button type="button" className="secondary-button" onClick={event => { event.currentTarget.closest("dialog")?.querySelector<HTMLButtonElement>(".dialog-close")?.focus(); setResult(null); setAttempt(count => count + 1); }}>Дахин оролдох</button></> : <p>{value.article?.body_mn || summary.excerpt_mn}</p>}
   </div>;
 }

@@ -4,7 +4,6 @@ import { fallbackAchievements, fallbackCourses, fallbackNews, fallbackSettings, 
 import type { AdminData, AdminRequest } from "./contracts";
 
 import { MOCK_ADMIN_STORAGE_KEY, MOCK_ADMIN_CHANGE_EVENT } from "./mock-events";
-export { MOCK_ADMIN_STORAGE_KEY, MOCK_ADMIN_CHANGE_EVENT } from "./mock-events";
 const COLLECTIONS = {
   landingTimeline: "landingTimeline",
   podcasts: "podcasts",

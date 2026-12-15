@@ -1,6 +1,6 @@
 # CMS and backend compatibility
 
-The redesign uses the original Supabase tables, admin sessions, rate limits, audit logging, API route shapes and upload buckets. It adds editable Hall of Fame records, page copy, logos, and course-section management. Original projects are untouched.
+The redesign uses the original Supabase tables, admin sessions, rate limits, audit logging, API route shapes and upload buckets. Editors manage the Hall of Fame, page copy, photos, podcasts, calendars and course sections in the same CMS.
 
 ## Connect the existing database
 
@@ -16,7 +16,7 @@ The redesign uses the original Supabase tables, admin sessions, rate limits, aud
    - `supabase/migrations/20260907000000_redesign_cms.sql`
    - `supabase/migrations/20260907000100_seed_hall_of_fame.sql`
    Use your existing Supabase migration workflow or SQL Editor. Do not rerun the original seed migrations over an existing school database. For a fresh project, the original migrations are included and must run first in filename order.
-3. Run `bun run supabase:storage` if the original upload buckets do not already exist. This provisions the same public asset buckets using the server-side key. No new bucket is needed for portraits or logos.
+3. Run `bun run supabase:storage` if the original upload buckets do not already exist. This provisions the same public asset buckets using the server-side key. No new bucket is needed for portraits or podcast channel logos.
 4. Restart the app: `bun run dev --port 3011`.
 5. Open `/admin/login`. `/admin/mock` is a separate browser-local demo and does not log in to or write to Supabase.
 
@@ -36,13 +36,21 @@ The inherited upload endpoint sends multipart files through a Vercel Function. V
 
 | Admin area | Data | Public result |
 | --- | --- | --- |
-| News Manager | `news`, existing categories | Homepage and news reader; draft records stay hidden |
-| Teachers Manager | `teachers` | All active teachers on About |
-| Achievements | `achievement_years`, `achievements` | Timeline and About history; only published child achievements appear |
-| Хүндэт самбар | `hall_of_fame` | Portraits, names, medal rows, source links, publish/feature flags, display order |
-| Courses | `course_sections`, `course_items` | Homepage pathways and course catalog; inactive sections/items stay hidden |
-| Application Codes | `application_results` | Code lookup, with accepted/pending/waitlisted/rejected/incomplete states |
-| School Settings | `school_settings` | Name, contact details, statistics, social links, hero photo, logo, admissions PDF, homepage/About copy |
+| Мэдээ | `news`, existing categories | Up to three published stories on Home, with featured stories first. The full archive and reader live on News. |
+| Удирдлагын баг | `teachers` | Active management profiles on About in display order, filtered by role |
+| Календар | `calendar_events` | Public events on the course calendar |
+| Нүүр хуудасны түүх | `landing_timeline_entries` | Published milestones on the homepage timeline |
+| Подкаст | `podcasts` | Published homepage episodes, thumbnails and channel artwork |
+| Амжилт | `achievement_years`, `achievements` | About history and achievement years with published entries |
+| Хүндэт самбар | `hall_of_fame` | Published portraits, names and medals in display order on Achievements |
+| Сургалт | `course_sections`, `course_items` | Active sections and items in the course catalog |
+| Элсэлтийн код | `application_results` | Private result lookup through the application API |
+| Сургуулийн тохиргоо | `school_settings` | Contact details, statistics, social links, campus photo, admissions PDF, homepage introduction and About copy |
+
+The shared school mark and hero title live in `src/components/site/school-brand.tsx`.
+The API retains older `logo_url` and hero copy fields for compatibility. Page
+payloads omit these fields, and the CMS no longer offers a school logo override.
+The podcast channel artwork belongs to each episode.
 
 Shared content refreshes on navigation and when returning to the public tab. Existing server-rendered content is retained if a background refresh temporarily fails. Initial server fetch failures show the existing error state. An empty published collection is empty; production never substitutes sample records after deletion/unpublishing.
 
@@ -50,7 +58,7 @@ Shared content refreshes on navigation and when returning to the public tab. Exi
 
 The imported archive contains 172 records, including one record with no name. That record is retained as an unpublished draft labeled “Нэр тодруулаагүй”; enter a verified name before publishing it. The remaining source records are published initially. Source IDs are unique, and rerunning the seed does not overwrite CMS edits or republish records.
 
-Add/remove medal rows in the editor. Use the existing `achievement-images` upload bucket for portraits. “Нүүр хуудсанд онцлох” controls homepage eligibility; “Эрэмбэ” controls order. Full Hall of Fame search covers all published records. Missing photos use initials. Original source attribution is retained for imported records.
+Add/remove medal rows in the editor. Use the existing `achievement-images` upload bucket for portraits. “Эрэмбэ” controls display order. The homepage links to the full archive. Full Hall of Fame search covers all published records. Missing photos use initials. Original source attribution is retained for imported records.
 
 ## Preview mode
 

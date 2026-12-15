@@ -20,9 +20,8 @@ const sampleMemories = [
 export function AnniversaryPortraits() {
   return (
     <section className="anniversary-portraits" id="khund" aria-labelledby="anniversary-portraits-title">
-      <div className="anniversary-tribute shell mx-auto w-[var(--shell)] max-w-[1100px]">
+      <div className="anniversary-tribute shell max-w-[1100px]">
         <header className="anniversary-heading">
-          <p className="anniversary-kicker">Хүндэт самбар</p>
           <h2 id="anniversary-portraits-title">Түүхэнд үлдсэн нэрс</h2>
           <p>Сургуулийн нэр хүндийг өндөрт өргөсөн багш, үе үеийн төгсөгчид.</p>
           <Link className="anniversary-archive-link" href="/achievements#hall-of-fame">
@@ -41,7 +40,7 @@ export function AnniversaryPortraits() {
 export function AnniversaryMemories() {
   return (
     <section className="anniversary-memories" id="dursamj" aria-labelledby="anniversary-memories-title">
-      <div className="shell mx-auto w-[var(--shell)] max-w-[1100px]">
+      <div className="shell max-w-[1100px]">
         <header className="anniversary-heading">
           <h2 id="anniversary-memories-title">Төгсөгчдийн үг</h2>
           <p>Жишээ эшлэлүүд</p>

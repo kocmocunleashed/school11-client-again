@@ -78,7 +78,7 @@ export interface LandingTimelineEntry {
   display_order: number;
 }
 
-export interface Achievement {
+interface Achievement {
   is_published?: boolean;
   display_order?: number;
   id: string;
@@ -160,7 +160,7 @@ export interface ApplicationResult {
 }
 
 export interface SchoolSettings {
-  site_copy?: Partial<SiteCopy>;
+  site_copy?: Partial<SiteCopy> & Partial<Record<"hero_line_1" | "hero_line_2" | "hero_line_3" | "hero_description", string>>;
   logo_url?: string | null;
   id?: string;
   school_name_mn: string;

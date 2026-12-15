@@ -2,7 +2,6 @@ import { expect, test } from "bun:test";
 import { createMockAdminDatabase } from "../src/lib/admin/mock-database";
 import { mockPublicData } from "../src/lib/public-data";
 import { isPublicPage, publicPageData, publicPages } from "../src/lib/public-page-data";
-import { homeHallHighlights } from "../src/lib/hall-highlights";
 
 const data = mockPublicData(createMockAdminDatabase());
 
@@ -29,16 +28,22 @@ test("news summaries preserve filters and attribution but never serialize articl
   expect(data.news[0]).toHaveProperty("body_mn");
 });
 
-test("homepage retains the same highlights, course counts and news previews", () => {
-  const home = publicPageData(data, "home");
-  expect(home.hallOfFame).toEqual(homeHallHighlights(data.hallOfFame));
-  expect(home.hallOfFame.length).toBeLessThanOrEqual(12);
-  expect(new Set(home.hallOfFame.map(item => item.name)).size).toBe(home.hallOfFame.length);
-  expect(home.settings.site_copy?.hero_line_1).toBe(data.settings.site_copy?.hero_line_1);
+test("home sends only displayed news, history, podcasts and current copy", () => {
+  const home = publicPageData({
+    ...data,
+    news: [...data.news, ...data.news],
+    settings: { ...data.settings, logo_url: "old.png", site_copy: { ...data.settings.site_copy, hero_line_1: "Legacy" } },
+  }, "home");
+  expect(home.hallOfFame).toEqual([]);
+  expect(home.courses).toEqual([]);
+  expect(home).not.toHaveProperty("courseCounts");
+  expect(home.landingTimeline).toEqual(data.landingTimeline);
+  expect(home.podcasts).toEqual(data.podcasts);
+  expect(home.settings.site_copy?.intro_title).toBe(data.settings.site_copy?.intro_title);
+  expect(home.settings.site_copy).not.toHaveProperty("hero_line_1");
+  expect(home.settings).not.toHaveProperty("logo_url");
   expect(home.settings.site_copy).not.toHaveProperty("principal_message");
-  expect(home.news.map(item => item.id)).toEqual(data.news.slice(0, 6).map(item => item.id));
-  expect(home.courses[0]).not.toHaveProperty("items");
-  expect(home.courseCounts?.[data.courses[0]!.id]).toBe(data.courses[0]!.items!.length);
+  expect(home.news.map(item => item.id)).toEqual(data.news.slice(0, 3).map(item => item.id));
 });
 
 test("route projections retain the collections their interfaces use", () => {

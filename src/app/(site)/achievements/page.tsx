@@ -1,3 +1,4 @@
+import "@/styles/achievements.css";
 import { SitePage } from "@/components/site/site-page";
 import type { Metadata } from "next";
 import { HallOfFame } from "@/components/site/hall-of-fame";
@@ -7,5 +8,5 @@ import { PageIntro } from "@/components/site/page-intro";
 export const metadata: Metadata = { title: "Амжилт", description: "Нийслэлийн 11-р сургуулийн олимпиад, судалгаа, сургалтын онцлох амжилтууд." };
 
 export default async function AchievementsPage() {
-  return <SitePage page="achievements"><main id="main-content" className="inner-page shell mx-auto w-[var(--shell)]"><PageIntro title="Он жилээр бүтсэн үр дүн" description="Сурагч, багш, гэр бүлийн хамтын хичээл зүтгэлийг жил бүрийн баримт, амжилтаар нь харна уу." /><div className="achievement-history-heading"><h2>Он жилээр бүтсэн замнал</h2></div><AchievementBrowser /><div id="hall-of-fame"><HallOfFame /></div></main></SitePage>;
+  return <SitePage page="achievements"><main id="main-content" className="inner-page shell"><PageIntro title="Сургуулийн амжилт" description="Сурагч, багш, гэр бүлийн хамтын хичээл зүтгэлийг жил бүрийн баримт, амжилтаар нь харна уу." /><AchievementBrowser /><HallOfFame /></main></SitePage>;
 }

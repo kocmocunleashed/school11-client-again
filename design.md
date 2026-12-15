@@ -23,18 +23,23 @@ tables, forms, and status messages easy to scan. Read this file before UI change
 or reviews, and include it in every delegated design brief.
 User corrections take precedence; update this file when the direction changes.
 
-Shared tokens live in `src/styles/base.css`. Public component rules live in
-`src/styles/public.css`. Admin, calendar, timeline, staff profiles, and footer
-use their own stylesheets with the same tokens.
+Shared tokens and the school identity live in `src/styles/base.css`. Public
+layout rules live in `src/styles/public.css`. Home, news, achievements, admin,
+calendar, timeline, staff profiles, and footer load their own stylesheets.
 Reuse existing components before creating new ones. No new UI library is needed.
 
 ## School marks and Home
 
-Use the supplied 1947–2027 mark in the header, footer, and anniversary plan.
-Use the short name “Нийслэлийн 11-р сургууль” in the header and footer. Use
-the school seal as the default admin and browser mark. The CMS can set the
-signed-in admin logo. Keep “Нүүр” as a text link in the public menus. The
-masthead and footer logo also link home.
+Use the supplied 1947–2027 mark wherever the school appears. The header,
+mobile menu, centered homepage hero, anniversary plan, footer, admin, login,
+and page states share `src/components/site/school-brand.tsx` and the same
+`public/school-anniversary-mark.webp` artwork. Derive browser and Apple icons
+from that artwork on navy. Podcast channels keep their own artwork.
+
+Use “Нийслэлийн 11-р сургууль” for the brand and the hero heading. Keep
+the hero free of slogans, duplicate numbers, and eyebrow labels. The CMS
+controls the campus photo, introduction, and admissions call to action.
+Keep “Нүүр” as a text link in public menus. The header and footer logos link home.
 
 ## Palette
 
@@ -47,6 +52,9 @@ masthead and footer logo also link home.
 | `--slate` | `#55586b` | Supporting text on light backgrounds |
 | `--paper` | `#faf9f5` | Reading surfaces and default page |
 | `--gold` | `#ffdd2d` | Hero, selected states, small markers |
+| `--masthead-blue` | `#0b2f63` | Header, footer, hero and admin sidebar |
+| `--masthead-gold` | `#ffce5c` | Navigation highlights, hero frame and primary action |
+| `--masthead-paper` | `#fffbf0` | Light text on masthead blue |
 | `--pink` | `#f5a1bd` | Occasional playful illustration/paper accent |
 | `--line` | `#d5d2c9` | Quiet dividers, not primary card outlines |
 | `--card-shadow` | `4px 4px 0 var(--blue)` | Editorial paper depth |
@@ -61,7 +69,7 @@ Use tokens rather than slightly different hand-picked versions of these colors.
 
 ## Typography and rhythm
 
-- Roboto Condensed is the existing display, navigation, label, and action face.
+- PT Serif sets the homepage title. Roboto Condensed is the display, navigation, label, and action face.
   Preserve the Cyrillic font loading in `src/app/layout.tsx`.
 - Readable prose uses `--font-reading`, normally 16px with 1.65 line height.
   Supporting metadata is at least 14px. Dense calendar dates may be smaller.
@@ -75,9 +83,8 @@ Use tokens rather than slightly different hand-picked versions of these colors.
 
 ## Eyebrows and supporting text
 
-An eyebrow is a short label above a heading. Start with the heading. Add an
-eyebrow only if it identifies something the heading leaves implicit, such as
-“Хүндэт самбар” on the medalists section, or communicates a meaningful status.
+Start sections with the heading. Keep a short label above it only when it
+identifies a distinct category or communicates a meaningful status.
 Remove labels that repeat the heading, such as “Тухайн жилийн онцлох үйл явдал”
 above the event title. Leave out repeated school slogans and captions such as
 “Он сонгож сургуулийн түүхтэй танилцаарай.” when the controls already explain what to do.
@@ -101,7 +108,7 @@ Keep useful dates, categories, error messages, and accessible control labels.
 - **Schedules and accordions** — quiet paper, clear dividers, yellow selected/open
   cues. Preserve all dates, descriptions, keyboard controls, and empty states.
 - **Photos** — authentic school media, correct aspect ratios and honest captions.
-  Keep sample memories visibly labeled; never invent testimonial identities.
+  Show labeled sample memories only in preview. Never invent testimonial identities.
 
 ## Responsive and accessible behavior
 

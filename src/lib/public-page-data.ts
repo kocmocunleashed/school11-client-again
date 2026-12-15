@@ -1,7 +1,6 @@
 import type { PublicSiteData } from "./public-data";
 import type { SiteCopy } from "./site-copy";
 import type { NewsArticle } from "@/types/database";
-import { homeHallHighlights } from "./hall-highlights";
 
 export const publicPages = ["home", "about", "courses", "achievements", "news", "apply"] as const;
 export type PublicPage = typeof publicPages[number];
@@ -9,7 +8,6 @@ export type NewsSummary = Omit<NewsArticle, "body_mn" | "body_en">;
 export type PublicPageData = Omit<PublicSiteData, "news"> & {
   page: PublicPage;
   news: NewsSummary[];
-  courseCounts?: Record<string, number>;
 };
 export function isPublicPage(value: string): value is PublicPage {
   return (publicPages as readonly string[]).includes(value);
@@ -19,15 +17,15 @@ function without<T extends object, K extends keyof T>(record: T, ...keys: K[]): 
   for (const key of keys) delete copy[key];
   return copy;
 }
-export function newsSummary(article: NewsArticle): NewsSummary {
+function newsSummary(article: NewsArticle): NewsSummary {
   return without(article, "body_mn", "body_en");
 }
 
 /** Project the already-published, cached dataset without another database read. */
 export function publicPageData(data: PublicSiteData, page: PublicPage): PublicPageData {
-  const settings = without(data.settings, "site_copy");
+  const settings = without(data.settings, "site_copy", "logo_url");
   const copyKeys: (keyof SiteCopy)[] = page === "home"
-    ? ["hero_line_1", "hero_line_2", "hero_line_3", "intro_title", "intro_description", "join_title"]
+    ? ["intro_title", "intro_description", "join_title"]
     : page === "about"
       ? ["about_title", "about_description", "principal_name", "principal_message", "story_title", "story_description", "vision", "mission"]
       : [];
@@ -42,10 +40,7 @@ export function publicPageData(data: PublicSiteData, page: PublicPage): PublicPa
   };
   switch (page) {
     case "home":
-      projected.news = data.news.slice(0, 6).map(newsSummary);
-      projected.courses = data.courses.map(section => without(section, "items"));
-      projected.courseCounts = Object.fromEntries(data.courses.map(section => [section.id, section.items?.length || 0]));
-      projected.hallOfFame = homeHallHighlights(data.hallOfFame);
+      projected.news = data.news.slice(0, 3).map(newsSummary);
       projected.landingTimeline = data.landingTimeline;
       projected.podcasts = data.podcasts;
       break;

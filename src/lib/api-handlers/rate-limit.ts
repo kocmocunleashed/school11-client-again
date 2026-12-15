@@ -31,7 +31,7 @@ export function consumeRateLimit(store: Map<string, RateLimitBucket>, key: strin
   return current.count > limit;
 }
 
-export function clearRateLimit(store: Map<string, RateLimitBucket>, key: string) {
+function clearRateLimit(store: Map<string, RateLimitBucket>, key: string) {
   store.delete(key);
 }
 

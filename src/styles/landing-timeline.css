@@ -12,8 +12,7 @@
 .landing-timeline-cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr) minmax(0, 1fr); align-items: center; gap: clamp(16px, 3vw, 48px); }
 .landing-timeline-card { min-width: 0; background: var(--paper); border: 1px solid var(--ink); border-top: 6px solid var(--timeline-accent); box-shadow: var(--card-shadow); }
 .landing-timeline-card-copy { padding: clamp(24px, 3vw, 44px); }
-.landing-timeline-card-meta { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; font-weight: 700; letter-spacing: .08em; color: var(--slate); }
-.landing-timeline-year { display: inline-block; margin: 30px 0 18px; font-size: clamp(60px, 7.475vw, 101px); font-weight: 800; line-height: 1; letter-spacing: -.065em; background: linear-gradient(transparent 65%, var(--timeline-accent) 65%); }
+.landing-timeline-year { display: inline-block; margin: 0 0 18px; font-size: clamp(60px, 7.475vw, 101px); font-weight: 800; line-height: 1; letter-spacing: -.065em; background: linear-gradient(transparent 65%, var(--timeline-accent) 65%); }
 .landing-timeline-card h3 { margin: 0; font-size: clamp(25px, 2.875vw, 37px); line-height: 1.15; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .landing-timeline-description { margin: 20px 0 0; color: var(--slate); font-family: var(--font-reading); line-height: 1.65; font-size: 16px; white-space: pre-line; overflow-wrap: anywhere; }
 .landing-timeline-image { position: relative; aspect-ratio: 16 / 8; }

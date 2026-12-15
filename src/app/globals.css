@@ -2,7 +2,6 @@
 @import "../styles/theme.css";
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "../styles/base.css" layer(base);
-@import "../styles/public.css" layer(components);
 
 /* Keep our existing reset instead of Preflight so school content and native
    form controls retain their established rendering during the migration. */

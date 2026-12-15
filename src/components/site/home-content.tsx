@@ -11,16 +11,14 @@ import { LandingTimeline } from "@/components/site/landing-timeline";
 import { Podcasts } from "@/components/site/podcasts";
 
 export function HomeContent({ children }: { children: ReactNode }) {
-  const { settings } = useSiteData();
+  const { settings, news } = useSiteData();
   const copy = { ...defaultSiteCopy, ...settings.site_copy };
   return <main id="main-content">
-    <HomeHero copy={copy} photo={settings.hero_image_url || "/school-bg.jpg"} />
-    <section className="school-introduction shell mx-auto w-[var(--shell)]" id="discover">
-      <div className="intro-symbol" aria-hidden="true">( x + y )<sup>∞</sup></div>
+    <HomeHero photo={settings.hero_image_url || "/school-bg.jpg"} />
+    <section className="school-introduction shell" id="discover">
       <div>
         <h2>{copy.intro_title}</h2>
         <p>{copy.intro_description}</p>
-        <Link href="/about" className="text-action">Бидний тухай <ArrowUpRight /></Link>
       </div>
       <div className="school-numbers">
         <p><strong>{settings.student_count.toLocaleString("mn-MN")}</strong><span>6–12-р ангийн сурагч</span></p>
@@ -33,10 +31,18 @@ export function HomeContent({ children }: { children: ReactNode }) {
         ))}
       </div>
     </section>
+    {news.length > 0 && (
+      <section className="home-news shell" id="news">
+        <div className="section-heading">
+          <h2>Сургуулийн мэдээ</h2>
+          <Link href="/news" className="text-action">Бүх мэдээ <ArrowUpRight /></Link>
+        </div>
+        <NewsBrowser home />
+      </section>
+    )}
     <LandingTimeline />
     <Podcasts />
     {children}
-    <section className="section shell mx-auto w-[var(--shell)] home-news" id="news"><div className="section-heading"><div><h2>Манай сургуулийн хэмнэл.</h2></div><Link href="/news" className="text-action">Бүх мэдээ <ArrowUpRight /></Link></div><NewsBrowser home /></section>
-    <section className="join-section shell mx-auto w-[var(--shell)]"><Link className="join-link" href="/apply"><h2>{copy.join_title}</h2><ArrowUpRight aria-hidden="true" /></Link></section>
+    <section className="join-section shell"><Link className="join-link" href="/apply"><h2>{copy.join_title}</h2><ArrowUpRight aria-hidden="true" /></Link></section>
   </main>;
 }

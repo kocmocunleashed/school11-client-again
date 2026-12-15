@@ -1,0 +1,295 @@
+@reference "./theme.css";
+
+@layer components {
+.year-index-frame {
+  padding: clamp(12px, 2vw, 20px);
+  background: var(--blue);
+}
+.year-index {
+  display: flex;
+  overflow-x: auto;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--gold);
+  scroll-snap-type: x proximity;
+}
+.year-index button {
+  display: grid;
+  flex: 1 0 165px;
+  align-content: start;
+  justify-items: start;
+  gap: 6px;
+  min-height: 72px;
+  padding: 12px 16px;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: start;
+  scroll-snap-align: start;
+}
+.year-index button + button {
+  border-inline-start: 1px solid var(--line);
+}
+.year-index button:hover,
+.year-index button[aria-selected="true"] {
+  background: var(--blue-soft);
+}
+.year-index button[aria-selected="true"] {
+  box-shadow: inset 0 -3px var(--gold);
+}
+.public-site .year-index button:focus-visible {
+  position: relative;
+  outline-offset: -4px;
+  box-shadow: none;
+}
+.year-index strong {
+  padding-inline: 5px;
+  color: var(--blue-deep);
+  font-size: 1.375rem;
+  line-height: 1.15;
+}
+.year-index button[aria-selected="true"] strong {
+  background: var(--gold);
+  color: var(--ink);
+}
+.year-index span {
+  font-size: .9375rem;
+  line-height: 1.35;
+}
+.achievement-panel {
+  @apply grid grid-cols-[.38fr_.62fr] mt-school-3;
+}
+.achievement-year {
+  @apply [background:var(--blue)] text-white flex flex-col justify-between min-h-[330px] p-[1.8rem];
+}
+.achievement-year > span {
+  @apply text-school-gold;
+  font-family: var(--font-display), serif;
+  @apply text-[clamp(4.6rem,_9.2vw,_8.05rem)];
+}
+.achievement-year b {
+  @apply items-center flex text-[0.862rem] gap-2 uppercase;
+}
+.achievement-summary {
+  @apply bg-school-soft flex flex-col justify-center p-[clamp(2rem,_5vw,_4rem)];
+}
+.achievement-summary h2 {
+  @apply text-[clamp(2rem,_4vw,_3.75rem)] leading-[1.1] font-bold;
+}
+.achievement-summary > span {
+  @apply text-school-muted leading-[1.7] mt-4;
+}
+.achievement-image {
+  @apply [grid-column:1_/_-1] min-h-[360px] relative;
+}
+.achievement-image img {
+  @apply object-cover;
+}
+.achievement-groups {
+  @apply [background:var(--line)] grid gap-[1px] [grid-column:1_/_-1] grid-cols-[repeat(2,_1fr)] mt-[1px];
+}
+.achievement-groups > section {
+  @apply [background:var(--white)] p-6;
+}
+.achievement-groups h3 {
+  @apply items-center text-school-blue flex text-[0.977rem] gap-2 uppercase;
+}
+.achievement-groups h3 svg {
+  @apply h-[18px] w-[18px];
+}
+.achievement-groups section > article {
+  @apply items-center [border-top:1px_solid_var(--line)] flex gap-4 mt-4 pt-4;
+}
+.achievement-groups h4 {
+  font-family: var(--font-display), serif;
+  @apply text-[1.38rem];
+}
+.achievement-groups article p {
+  @apply text-school-muted text-[0.966rem] mt-[.3rem];
+}
+.achievement-groups article img {
+  @apply h-[76px] object-cover w-[96px];
+}
+.year-playback {
+  @apply flex justify-end mb-3;
+}
+.year-playback button {
+  @apply inline-flex items-center gap-[9px] [background:var(--ink)] text-[white] [border:0] rounded-[30px] [padding:13px_18px];
+}
+
+.achievement-panel { border: 1px solid var(--ink); box-shadow: var(--card-shadow); }
+.achievement-summary > span { font: 1rem/1.65 var(--font-reading); }
+.hall-section {
+  margin-top: var(--section-space);
+  padding: clamp(18px, 4vw, 44px);
+  background: var(--ink);
+  color: white;
+}
+.hall-section :focus-visible { outline-color: var(--gold); box-shadow: 0 0 0 4px var(--ink); }
+.hall-heading h2 { color: var(--gold); font-size: var(--section-title); line-height: 1.08; }
+.hall-heading p { margin-top: 12px; font: 1rem/1.65 var(--font-reading); }
+.hall-filters button, .hall-search { min-height: 44px; }
+@media (max-width: 700px) {
+  .achievement-panel, .achievement-groups { grid-template-columns: minmax(0, 1fr); }
+  .achievement-year { min-height: 180px; }
+}
+.hall-controls {
+  @apply flex items-center justify-end gap-[15px] mb-[20px];
+}
+.hall-controls>div {
+  @apply flex gap-[8px];
+}
+.hall-controls button {
+  @apply [border:1px_solid_#79849a] [background:transparent] text-white flex items-center justify-center gap-[8px] min-w-[44px] h-[44px] rounded-[50%];
+}
+.hall-controls button:hover {
+  background: var(--gold);
+  @apply text-[var(--ink)] border-[var(--gold)];
+}
+.hall-controls .hall-pause {
+  @apply rounded-[24px] [padding:0_15px] text-[14px];
+}
+.honoree-rail {
+  @apply flex items-start gap-[22px] overflow-x-auto [padding:4px_2px_22px];
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) #37425b;
+  overscroll-behavior-x: contain;
+  scroll-behavior: auto;
+}
+.honoree-card {
+  @apply [flex:0_0_282px] min-w-0;
+  background: var(--paper);
+  @apply text-[var(--ink)] border border-solid border-school-ink overflow-hidden;
+}
+.honoree-photo {
+  @apply h-[250px] relative;
+  background: var(--blue-soft);
+  @apply overflow-hidden;
+}
+.honoree-photo img {
+  @apply object-cover;
+  object-position: center 22%;
+}
+.honoree-initials {
+  @apply h-full grid;
+  place-items: center;
+  @apply text-[98px] font-bold text-[var(--blue)];
+}
+.honoree-level {
+  @apply absolute left-[14px] top-[14px] rounded-[20px];
+  background: var(--ink);
+  @apply text-white [padding:7px_12px] text-[14px];
+}
+.honoree-year {
+  @apply absolute right-[12px] bottom-[12px];
+  background: var(--gold);
+  @apply text-[var(--ink)] [padding:7px_10px] text-[18px] font-bold;
+  transform: rotate(-4deg);
+}
+.honoree-copy {
+  @apply p-[22px];
+}
+.public-site .honoree-copy h3 {
+  @apply text-[29px] font-bold tracking-[-.025em] leading-[1.2];
+  overflow-wrap: anywhere;
+}
+.honoree-copy ul {
+  list-style: none;
+  @apply [margin:18px_0_0] p-0 grid gap-[13px];
+}
+.honoree-copy li {
+  @apply flex items-start gap-[10px];
+}
+.honoree-copy li>span {
+  @apply grid gap-[4px];
+}
+.honoree-copy strong {
+  @apply text-[14px] leading-[1.4] font-[550];
+}
+.honoree-copy small {
+  @apply text-[14px] text-[#606273];
+}
+.medal-gold {
+  @apply text-[#946900];
+}
+.medal-silver {
+  @apply text-[#526174];
+}
+.medal-bronze {
+  @apply text-[#98603f];
+}
+.hall-tools {
+  @apply flex flex-wrap items-center gap-[14px] [margin:26px_0];
+}
+.hall-filters {
+  @apply flex gap-[5px];
+}
+.hall-filters button {
+  @apply [padding:11px_17px] rounded-[24px] [background:transparent] text-white [border:1px_solid_#79849a] text-[14px];
+}
+.hall-filters button[aria-pressed=true] {
+  background: var(--gold);
+  @apply border-[var(--gold)] text-[var(--ink)];
+}
+.hall-search {
+  @apply flex items-center gap-[10px] [flex:1] min-w-[200px] [border:1px_solid_#79849a] rounded-[24px] [padding:10px_15px];
+}
+.public-site .hall-search input {
+  @apply w-full min-w-0 text-white [background:transparent] [border:0];
+  outline-offset: 4px;
+  @apply text-[15px];
+}
+.hall-search input::placeholder {
+  @apply text-[#cbd3e5];
+}
+.hall-count {
+  @apply text-[14px] text-[#cbd3e5];
+}
+#hall-of-fame {
+  scroll-margin-top: 25px;
+}
+@media (max-width:700px) {
+  .hall-controls .hall-pause {
+    @apply px-[11px];
+  }
+  .hall-pause span {
+    @apply hidden;
+  }
+  .honoree-card {
+    flex-basis: min(250px, 100%);
+  }
+  .honoree-photo {
+    @apply h-[230px];
+  }
+  .honoree-copy {
+    @apply p-[20px];
+  }
+  .public-site .honoree-copy h3 {
+    @apply text-[26px];
+  }
+  .hall-tools {
+    @apply gap-[12px];
+  }
+  .hall-search {
+    flex-basis: 100%;
+  }
+  .hall-count {
+    @apply w-full;
+  }
+  .hall-filters button {
+    @apply [padding:10px_16px];
+  }
+}
+.honoree-more {
+  @apply mt-[16px] [border-top:1px_solid_var(--line)] pt-[12px];
+}
+.honoree-more summary {
+  @apply text-[14px] text-[var(--blue)] cursor-pointer font-semibold;
+}
+.honoree-more ul {
+  @apply mt-[14px];
+}
+.honoree-more[open] summary {
+  @apply mb-[12px];
+}
+}

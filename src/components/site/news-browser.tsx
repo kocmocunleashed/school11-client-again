@@ -3,12 +3,15 @@
 import Image from "next/image";
 import { unoptimizedPublicImage } from "@/lib/image-policy";
 import { CalendarDays, X } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { useId, useMemo, useState } from "react";
 import { useSiteData } from "./site-data-provider";
 import type { NewsSummary } from "@/lib/public-page-data";
 import { NewsArticleBody } from "./news-article-body";
 
-const focusable = "a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex='-1'])";
+import { SiteDialog } from "./site-dialog";
+import { AnniversaryMark } from "./school-brand";
+import "@/styles/news.css";
+
 const mongolianMonths = ["нэгдүгээр", "хоёрдугаар", "гуравдугаар", "дөрөвдүгээр", "тавдугаар", "зургадугаар", "долдугаар", "наймдугаар", "есдүгээр", "аравдугаар", "арван нэгдүгээр", "арван хоёрдугаар"];
 type NewsSort = "newest" | "oldest" | "featured";
 
@@ -23,8 +26,16 @@ function dateLabel(value: string) {
 }
 
 function Cover({ item }: { item: NewsSummary }) {
-  if (!item.cover_image_url) return <div className={`news-art news-art-${item.category?.slug || "event"}`} aria-hidden="true"><span>{item.category?.slug === "olympiad" ? "∑" : item.category?.slug === "club" ? "✳" : "11"}</span><small>11-Р СУРГУУЛЬ</small></div>;
-  return <Image src={item.cover_image_url} alt={item.cover_image_url ? item.title_mn : "Нийслэлийн 11-р сургуулийн байр"} fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized={unoptimizedPublicImage(item.cover_image_url)} />;
+  if (item.cover_image_url) {
+    return <Image src={item.cover_image_url} alt="" fill sizes="(max-width: 700px) 100vw, (max-width: 980px) 50vw, 450px" unoptimized={unoptimizedPublicImage(item.cover_image_url)} />;
+  }
+  const slug = item.category?.slug;
+  return (
+    <div className={`news-art news-art-${slug || "event"}`} aria-hidden="true">
+      {slug === "olympiad" ? "∑" : slug === "club" ? "✳" : <AnniversaryMark />}
+    </div>
+  );
+
 }
 
 export function NewsBrowser({ home = false }: { home?: boolean }) {
@@ -39,14 +50,12 @@ export function NewsBrowser({ home = false }: { home?: boolean }) {
     return Array.from(names, ([id, name]) => ({ id, name })).toSorted((first, second) => first.name.localeCompare(second.name, "mn"));
   }, [feedItems]);
   const activeCategory = categories.some(category => category.id === categoryId) ? categoryId : "all";
-  const dialog = useRef<HTMLDivElement>(null);
-  const opener = useRef<HTMLElement | null>(null);
   const titleId = useId();
   const sortId = useId();
   const categorySelectId = useId();
   const listId = `${sortId}-list`;
   const visible = useMemo(() => {
-    if (home) return feedItems.slice(0, 6);
+    if (home) return feedItems;
     const filtered = activeCategory === "all" ? feedItems : feedItems.filter(item => newsCategoryId(item) === activeCategory);
     return filtered.toSorted((first, second) => {
       const featuredOrder = Number(second.is_featured) - Number(first.is_featured);
@@ -60,36 +69,6 @@ export function NewsBrowser({ home = false }: { home?: boolean }) {
       return (sort === "oldest" ? -dateOrder : dateOrder) || first.id.localeCompare(second.id);
     });
   }, [feedItems, home, sort, activeCategory]);
-
-  const open = (item: NewsSummary, event: ReactMouseEvent<HTMLElement>) => {
-    opener.current = event.currentTarget;
-    setSelected(item.id);
-  };
-
-  const dialogId = selected?.id;
-  useEffect(() => {
-    if (!dialogId) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const node = dialog.current;
-    node?.querySelector<HTMLElement>(focusable)?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelected(null);
-      if (event.key !== "Tab" || !node) return;
-      const controls = Array.from(node.querySelectorAll<HTMLElement>(focusable));
-      if (!controls.length) return;
-      const first = controls[0]!;
-      const last = controls.at(-1)!;
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", onKey);
-      opener.current?.focus();
-    };
-  }, [dialogId]);
 
   return (
     <>
@@ -114,20 +93,23 @@ export function NewsBrowser({ home = false }: { home?: boolean }) {
         </div>
       </div>}
       {!feedItems.length && <p className="empty-state">Мэдээ хараахан нийтлэгдээгүй байна.</p>}
-      <div id={listId} className={`news-layout ${home ? "is-home" : ""}`}>
-        {visible.map((item, index) => <article className={`news-card ${index === 0 && home ? "is-featured" : ""}`} key={item.id}>
-          <button type="button" className="news-cover" onClick={event => open(item, event)} aria-label={`${item.title_mn} мэдээг унших`}><Cover item={item} /></button>
+      <div id={listId} className="news-layout">
+        {visible.map(item => <article className="news-card" key={item.id}>
+          <div className="news-cover"><Cover item={item} /></div>
           <div className="news-copy">
-            <p className="news-category">{item.category?.name_mn || "Мэдээ"}</p>
-            <p className="news-date"><CalendarDays size={15} /> {dateLabel(item.published_at)}</p>
-            <h3>{item.title_mn}</h3>
-            <p>{item.excerpt_mn}</p>
-            <button type="button" className="text-action" onClick={event => open(item, event)}>Дэлгэрэнгүй унших <span aria-hidden="true">→</span></button>
+            <div className="news-meta">
+              <span className="news-category">{item.category?.name_mn || "Мэдээ"}</span>
+              <span className="news-date"><CalendarDays size={15} aria-hidden="true" /> {dateLabel(item.published_at)}</span>
+            </div>
+            {home ? <h3>{item.title_mn}</h3> : <h2>{item.title_mn}</h2>}
+            {item.excerpt_mn && <p>{item.excerpt_mn}</p>}
+            <button type="button" className="text-action" onClick={() => setSelected(item.id)}
+              aria-label={`Дэлгэрэнгүй унших — ${item.title_mn}`}>Дэлгэрэнгүй унших <span aria-hidden="true">→</span></button>
           </div>
         </article>)}
       </div>
-      {selected ? <div className="dialog-backdrop" onMouseDown={event => event.target === event.currentTarget && setSelected(null)}>
-        <div className="news-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={dialog}>
+      {selected && (
+        <SiteDialog className="news-dialog" aria-labelledby={titleId} onDismiss={() => setSelected(null)}>
           <button className="dialog-close" type="button" onClick={() => setSelected(null)} aria-label="Мэдээ хаах"><X /></button>
           <div className="dialog-image"><Cover item={selected} /></div>
           <div className="dialog-copy">
@@ -138,8 +120,8 @@ export function NewsBrowser({ home = false }: { home?: boolean }) {
             <NewsArticleBody summary={selected} preview={preview} />
             <div className="tag-list">{selected.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
           </div>
-        </div>
-      </div> : null}
+        </SiteDialog>
+      )}
     </>
   );
 }

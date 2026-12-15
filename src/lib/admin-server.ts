@@ -157,7 +157,7 @@ function parseCookies(req: Request) {
   );
 }
 
-export async function isAdminRequest(req: Request) {
+async function isAdminRequest(req: Request) {
   try {
     return await verifySessionCookie(parseCookies(req)[COOKIE_NAME]);
   } catch (error) {

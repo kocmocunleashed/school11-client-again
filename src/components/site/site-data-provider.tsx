@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { PublicPageData } from "@/lib/public-page-data";
-import { MOCK_ADMIN_CHANGE_EVENT, MOCK_ADMIN_STORAGE_KEY } from "@/lib/admin/mock-events";
+import { hasLocalPreview, MOCK_ADMIN_CHANGE_EVENT, MOCK_ADMIN_STORAGE_KEY } from "@/lib/admin/mock-events";
 import { createPublicDataRefresh } from "@/lib/public-data-refresh";
 import { SiteHeader } from "./site-header";
 import { SiteFooter } from "./site-footer";
@@ -23,6 +23,10 @@ export function SiteDataProvider({ initial, children }: { initial: PublicPageDat
     const live = createPublicDataRefresh(apply, fetch, `/api/site-data?page=${initial.page}`);
     const sync = () => {
       if (initial.preview) {
+        if (!hasLocalPreview()) {
+          setSnapshot(current => current.value === initial ? current : { source: initial, value: initial });
+          return;
+        }
         void import("@/lib/admin/mock-public-data").then(({ readMockPublicData }) => {
           if (active) apply(readMockPublicData(initial.page) || initial);
         }).catch(() => { /* Storage may be unavailable; keep the server preview. */ });
@@ -50,5 +54,5 @@ export function SiteDataProvider({ initial, children }: { initial: PublicPageDat
       window.removeEventListener("storage", onStorage);
     };
   }, [initial]);
-  return <Context.Provider value={data}><div className="public-site"><a className="skip-link" href="#main-content">Үндсэн агуулга руу очих</a><SiteHeader />{data.preview && <p className="preview-notice">Танилцуулгын хувилбар · Жишээ мэдээлэл. Удирдлагын туршилтын өөрчлөлт энэ хөтөчид харагдана.</p>}{children}<SiteFooter settings={data.settings} /></div></Context.Provider>;
+  return <Context.Provider value={data}><div className="public-site"><a className="skip-link" href="#main-content">Үндсэн агуулга руу очих</a><SiteHeader />{data.preview && <p className="preview-notice">Туршилтын хувилбар · Жишээ мэдээлэл</p>}{children}<SiteFooter settings={data.settings} /></div></Context.Provider>;
 }
